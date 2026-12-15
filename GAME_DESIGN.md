@@ -2,6 +2,7 @@
 A browser-based game where the player travels
 between cities using money earned by answering
 quiz questions. The game will default to play against an computer controlled enemy. The game is turn-based
+Up to 3 human players can play locally on the same device, taking turns. A computer player always takes part as well, so a game has 2 to 4 players.
 
 ## Core Gameplay Loop
 1. The player starts in a city with 1 hint related to another city where a treasure is located. Each player gets they own treasure to find but start at the same location

@@ -1,11 +1,12 @@
 <script setup>
 import { computed } from 'vue'
-import { getConnections, canBuyHint, TRAVEL_PRICE, HINT_PRICE } from '../game/game.js'
+import { canBuyHint, TRAVEL_PRICE, HINT_PRICE } from '../game/game.js'
+import { getConnections } from '../game/map.js'
 
-const props = defineProps({ game: Object })
+const props = defineProps({ game: Object, player: Object })
 defineEmits(['travel', 'search', 'quiz', 'hint'])
 
-const connections = computed(() => getConnections(props.game.player.cityId))
+const connections = computed(() => getConnections(props.player.cityId))
 </script>
 
 <template>
@@ -28,12 +29,12 @@ const connections = computed(() => getConnections(props.game.player.cityId))
 
     <h3>Køb en ledetråd ({{ HINT_PRICE }} kr.)</h3>
     <button :disabled="!canBuyHint(game)" @click="$emit('hint')">Køb ledetråd</button>
-    <p v-if="!game.player.hasTreasure && game.player.unboughtFacts.length === 0" class="note">
+    <p v-if="!player.hasTreasure && player.unboughtFacts.length === 0" class="note">
       Der er ikke flere ledetråde at købe.
     </p>
 
     <h3>Led efter skatten</h3>
-    <button :disabled="game.player.hasTreasure" @click="$emit('search')">
+    <button :disabled="player.hasTreasure" @click="$emit('search')">
       Led her
     </button>
   </section>

@@ -61,13 +61,14 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 ## Phase 4 – Computer Opponent
 **Goal:** Play against the computer.
 
-- [ ] Two players taking turns
-- [ ] Each player gets their own treasure city (always different from the other's)
-- [ ] A simple computer opponent that picks reasonable actions with some randomness
-- [ ] The computer answers quiz questions correctly only some of the time
-- [ ] Show what the computer did on its turn
+- [x] 1–3 human players plus one computer player (always), taking turns on the same device
+- [x] A setup screen to choose the number of human players
+- [x] Each player gets their own treasure city (no two the same)
+- [x] A simple computer opponent that picks reasonable actions with some randomness
+- [x] The computer answers quiz questions correctly only some of the time
+- [x] Show what the computer did on its turn
 
-**Done when:** A full game against the computer works, from start to winner.
+**Done when:** A full game with 1–3 humans and the computer works, from start to winner.
 
 ---
 
