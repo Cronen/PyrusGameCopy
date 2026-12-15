@@ -1,7 +1,7 @@
 // Zoom (mouse wheel or buttons) and drag-to-move for an SVG, by changing its viewBox.
 // A drag is not treated as a click, so clicking routes and cities still works after moving the map.
 
-import { ref, reactive, computed, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 
 const MAX_ZOOM = 5
 const WHEEL_STEP = 1.2
@@ -47,6 +47,32 @@ export function usePanZoom(svgRef, width, height) {
   function reset() {
     Object.assign(view, { x: 0, y: 0, w: width })
   }
+
+  // Smoothly moves the view so that (x, y) is in the middle at the given zoom level.
+  // On a long way it zooms out a little in the middle of the move, like a flight over the map.
+  let animation = null
+  function flyTo(x, y, targetZoom, duration = 1800) {
+    cancelAnimationFrame(animation)
+    const from = { cx: view.x + view.w / 2, cy: view.y + viewHeight.value / 2, w: view.w }
+    const toW = width / targetZoom
+    const distance = Math.hypot(x - from.cx, y - from.cy)
+    const extraWidth = Math.max(0, Math.min(width, distance * 1.3) - Math.max(from.w, toW))
+    const start = performance.now()
+
+    function step(now) {
+      const t = Math.min(1, (now - start) / duration)
+      const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2 // ease in and out
+      view.w = from.w + (toW - from.w) * e + Math.sin(Math.PI * e) * extraWidth
+      const cx = from.cx + (x - from.cx) * e
+      const cy = from.cy + (y - from.cy) * e
+      view.x = cx - view.w / 2
+      view.y = cy - (view.w * height) / width / 2
+      clamp()
+      if (t < 1) animation = requestAnimationFrame(step)
+    }
+    animation = requestAnimationFrame(step)
+  }
+  onBeforeUnmount(() => cancelAnimationFrame(animation))
 
   function onWheel(event) {
     zoomAt(event.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP, event.clientX, event.clientY)
@@ -94,5 +120,27 @@ export function usePanZoom(svgRef, width, height) {
   // If the map closes in the middle of a drag, stop listening to the mouse.
   onBeforeUnmount(onPointerUp)
 
-  return { viewBox, zoom, isDragging, zoomBy, reset, onWheel, onPointerDown, onClickCapture }
+  // The size of the svg on screen, kept up to date when the window is resized.
+  const screenSize = reactive({ w: 0, h: 0 })
+  function measure() {
+    const rect = svgRef.value.getBoundingClientRect()
+    screenSize.w = rect.width
+    screenSize.h = rect.height
+  }
+  onMounted(() => {
+    measure()
+    window.addEventListener('resize', measure)
+  })
+  onBeforeUnmount(() => window.removeEventListener('resize', measure))
+
+  // Where a point on the map is on screen, in pixels from the svg's top-left corner.
+  // It follows zooming and dragging, e.g. for a popup that sits next to a city.
+  function toScreen(x, y) {
+    const scale = Math.min(screenSize.w / view.w, screenSize.h / viewHeight.value)
+    const offsetX = (screenSize.w - view.w * scale) / 2
+    const offsetY = (screenSize.h - viewHeight.value * scale) / 2
+    return { left: offsetX + (x - view.x) * scale, top: offsetY + (y - view.y) * scale }
+  }
+
+  return { flyTo, toScreen, viewBox, zoom, isDragging, zoomBy, reset, onWheel, onPointerDown, onClickCapture }
 }

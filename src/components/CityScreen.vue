@@ -6,7 +6,7 @@ import HintList from './HintList.vue'
 import PlayersOverview from './PlayersOverview.vue'
 
 // The start of a human player's turn: a big banner with the city they are in, and their actions.
-// showIntro: show the welcome popup (on the player's first turn), closed with the 'close-intro' event.
+// showIntro: show the first-hint popup (on the player's first turn), closed with the 'close-intro' event.
 const props = defineProps({ game: Object, player: Object, showIntro: Boolean })
 defineEmits(['open-map', 'quiz', 'hint', 'search', 'close-intro'])
 
@@ -20,7 +20,6 @@ function pictureFor(cityId) {
 
 const city = computed(() => getCity(props.player.cityId))
 const destination = computed(() => getCity(props.game.destinationId))
-const startCity = computed(() => getCity(props.game.startCityId))
 const picture = computed(() => pictureFor(city.value.id))
 
 // Danish possessive: "Annas tur", but "Klaus' tur".
@@ -72,14 +71,10 @@ const openPanel = ref(null) // 'hints', 'players' or null
       </button>
     </nav>
 
-    <!-- Welcome popup on the player's first turn: the goal and their first hint -->
+    <!-- Popup on the player's first turn with their first hint (the goal is shown in the intro cutscene) -->
     <div v-if="showIntro" class="backdrop">
       <div class="dialog intro">
         <h2>Velkommen, {{ player.name }}!</h2>
-        <p>
-          Alle starter i <strong>{{ startCity.name }}</strong>. Find din skat og bring den til
-          <strong>{{ destination.name }}</strong>.
-        </p>
         <h3>Din første ledetråd</h3>
         <p class="hint">{{ player.hints[0] }}</p>
         <button @click="$emit('close-intro')">Start</button>

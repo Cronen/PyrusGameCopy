@@ -14,6 +14,7 @@ import { getCity } from './game/map.js'
 import { takeComputerTurn } from './game/computer.js'
 import SetupScreen from './components/SetupScreen.vue'
 import CityScreen from './components/CityScreen.vue'
+import IntroCutscene from './components/IntroCutscene.vue'
 import TravelMap from './components/TravelMap.vue'
 import QuizPanel from './components/QuizPanel.vue'
 
@@ -24,7 +25,8 @@ const AUTOMATIC_TURN_DELAY = 1500
 const game = ref(null) // null while on the setup screen
 const isMapOpen = ref(false) // the current player has opened the map to travel
 const isShowingResult = ref(false) // the result of an automatic turn is still on screen
-const playersWhoSawIntro = ref([]) // the welcome popup is shown once per player, on their first turn
+const isIntroPlaying = ref(false) // the intro cutscene at the start of a game
+const playersWhoSawIntro = ref([]) // the first-hint popup is shown once per player, on their first turn
 const automaticTurnTitle = ref('')
 let turnTimer = null
 let resultTimer = null
@@ -39,6 +41,7 @@ const turnKey = computed(() => game.value && `${game.value.round}-${game.value.c
 
 function start(names) {
   game.value = newGame(names)
+  isIntroPlaying.value = true
   playersWhoSawIntro.value = []
 }
 
@@ -84,6 +87,8 @@ watch(turnKey, () => {
     </div>
   </div>
 
+  <IntroCutscene v-else-if="isIntroPlaying" :game="game" @done="isIntroPlaying = false" />
+
   <div v-else-if="game.winner" class="full-screen centered">
     <div class="card">
       <h1>{{ game.winner.name }} har vundet!</h1>
@@ -109,7 +114,7 @@ watch(turnKey, () => {
     :game="game"
     mode="travel"
     :title="`Rejs fra ${getCity(player.cityId).name}`"
-    message="Klik på en fremhævet rute eller by for at se pris og rejsetid."
+    message="Klik på en af de fremhævede byer for at se pris og rejsetid."
     @travel="travelBy"
     @back="isMapOpen = false"
   />

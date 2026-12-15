@@ -77,7 +77,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 **Goal:** Replace the test map with the real one.
 
 - [x] Decide on the list of about 30 cities and how they connect
-- [x] Give each route a transport type (train, bus, ferry, plane), with several routes allowed between two cities
+- [x] Give each route a transport type (train, bus, ferry, plane); one route per pair of cities (the fastest)
 - [x] Travel price based on distance and transport type
 - [x] Travel time: longer trips take more turns (plane always 1 turn); turns can be set per route
 - [x] Facts (hints) for all 30 cities
@@ -88,12 +88,13 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 ### UI overhaul (PC first)
 - [x] Every screen is full screen
 - [x] City screen at the start of each turn: big banner with the city name and a picture (placeholder until pictures are added), and the actions
-- [x] Travel map: routes from the current city highlighted; click a route or city to see the ways there (turns and price), then click Rejs
+- [x] Travel map: city names hidden; clicking a city opens a popup from it with its name, and for highlighted cities the route (turns and price) and a Rejs button
 - [x] Routes follow roads and train tracks (hand-placed waypoints); ferries are wavy lines at sea; planes are straight
 - [x] Automatic turns (computer, travelling players) are shown on the map with player markers
 - [x] Quiz takes over the whole screen (styling later)
 - [x] Map: zoom (mouse wheel or buttons) and drag to move
-- [x] Welcome popup on each player's first turn (start city, destination, first hint)
+- [x] Intro cutscene: the map zooms in on the start city, then flies to the destination
+- [x] Welcome popup on each player's first turn with their first hint
 - [x] Destination city marked on the map
 - [ ] City pictures for all 30 cities
 

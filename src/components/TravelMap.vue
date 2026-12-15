@@ -8,7 +8,9 @@ import { currentPlayer } from '../game/game.js'
 import { getRoutePath } from './routeLines.js'
 import { usePanZoom } from './usePanZoom.js'
 
-// mode 'travel': the current player picks a route. Routes from their city are highlighted and can be clicked.
+// City names are hidden: clicking a city shows its name in a popup next to it.
+// mode 'travel': the current player picks where to go. Routes from their city are highlighted, and for
+// the cities they lead to, the popup also shows the price and time, and a button to travel there.
 // mode 'watch': just shows the map and the players, e.g. during the computer's turn.
 const props = defineProps({
   game: Object,
@@ -25,13 +27,20 @@ const STICK_FIGURE = 'M0 11 V22 M-7 15 H7 M0 22 L-6 31 M0 22 L6 31'
 
 // Zoom with the mouse wheel or buttons, and drag to move the map.
 const svg = ref(null)
-const { viewBox, zoom, isDragging, zoomBy, reset, onWheel, onPointerDown, onClickCapture } = usePanZoom(
+const { flyTo, toScreen, viewBox, zoom, isDragging, zoomBy, reset, onWheel, onPointerDown, onClickCapture } = usePanZoom(
   svg,
   MAP_WIDTH,
   MAP_HEIGHT,
 )
 
-// City dots, labels and player markers keep the same size on screen at every zoom level.
+// Lets other components move the view to a city, e.g. the intro cutscene.
+function flyToCity(cityId, zoomLevel = 3) {
+  const { x, y } = getMapPosition(getCity(cityId))
+  flyTo(x, y, zoomLevel)
+}
+defineExpose({ flyToCity })
+
+// City dots and player markers keep the same size on screen at every zoom level.
 function placeAt(x, y) {
   return `translate(${x} ${y}) scale(${1 / zoom.value})`
 }
@@ -53,18 +62,34 @@ function otherEnd(route) {
 // The cities the player can travel to from here.
 const reachable = computed(() => new Set(routes.filter(isFromHere).map(otherEnd)))
 
-// The city the player has clicked on (or the line to it), and all the ways to get there.
+// The city the player has clicked on, and the route there if they can travel to it
+// (each pair of cities has one route).
 const selectedCityId = ref(null)
-const selectedOptions = computed(() =>
-  selectedCityId.value
-    ? getTravelOptions(fromCityId.value)
-        .filter((o) => o.to.id === selectedCityId.value)
-        .sort((a, b) => a.turns - b.turns)
-    : [],
+const selectedOption = computed(
+  () =>
+    isTravelMode.value &&
+    getTravelOptions(fromCityId.value).find((o) => o.to.id === selectedCityId.value),
 )
 
+// Where the popup for the selected city goes on screen. It opens above the city,
+// or below it when the city is near the top of the screen.
+const popup = computed(() => {
+  if (!selectedCityId.value) return null
+  const city = getCity(selectedCityId.value)
+  const position = getMapPosition(city)
+  const { left, top } = toScreen(position.x, position.y)
+  return { city, left, top, below: top < 220 }
+})
+
+// The size of a city's dot: larger for the player's city and the cities they can travel to.
+// (Set as an attribute, not in CSS: not every browser supports circle sizes in CSS.)
+function dotSize(cityId) {
+  if (cityId === fromCityId.value || cityId === selectedCityId.value) return 11
+  return reachable.value.has(cityId) ? 9 : 7
+}
+
 function select(cityId) {
-  if (isTravelMode.value && reachable.value.has(cityId)) selectedCityId.value = cityId
+  selectedCityId.value = cityId
 }
 
 // Player markers sit in a small row below their city, so several players in one city don't overlap.
@@ -98,6 +123,7 @@ const playerMarkers = computed(() =>
       @wheel.prevent="onWheel"
       @pointerdown="onPointerDown"
       @click.capture="onClickCapture"
+      @click="selectedCityId = null"
     >
       <image :href="mapUrl" :width="MAP_WIDTH" :height="MAP_HEIGHT" />
 
@@ -105,6 +131,7 @@ const playerMarkers = computed(() =>
       <g v-for="({ route, path }, index) in routeLines" :key="index">
         <path
           :d="path"
+          fill="none"
           :class="[
             'route',
             route.type,
@@ -115,8 +142,6 @@ const playerMarkers = computed(() =>
             },
           ]"
         />
-        <!-- A wide, invisible copy of the line that is easier to click -->
-        <path v-if="isFromHere(route)" :d="path" class="hit-area" @click="select(otherEnd(route))" />
       </g>
 
       <!-- Cities -->
@@ -132,22 +157,17 @@ const playerMarkers = computed(() =>
             selected: city.id === selectedCityId,
           },
         ]"
-        @click="select(city.id)"
+        @click.stop="select(city.id)"
       >
         <g :transform="placeAt(x, y)">
           <!-- The destination gets a red ring and a flag -->
           <circle v-if="city.id === game.destinationId" r="16" class="destination-ring" />
-          <text
-            v-if="city.id === game.destinationId"
-            class="destination-flag"
-            :x="city.labelLeft ? 8 : -8"
-            y="-12"
-            :text-anchor="city.labelLeft ? 'start' : 'end'"
-          >🏁</text>
-          <circle r="7" />
-          <text :x="city.labelLeft ? -11 : 11" y="-6" :text-anchor="city.labelLeft ? 'end' : 'start'">
-            {{ city.name }}
-          </text>
+          <text v-if="city.id === game.destinationId" class="destination-flag" x="-8" y="-12" text-anchor="end">🏁</text>
+          <!-- Cities the player can travel to get a pulsing ring -->
+          <circle v-if="reachable.has(city.id)" r="15" class="reachable-ring" />
+          <!-- A larger invisible area around every city that is easy to click -->
+          <circle :r="reachable.has(city.id) ? 22 : 14" class="click-area" />
+          <circle :r="dotSize(city.id)" class="dot" />
         </g>
       </g>
 
@@ -174,25 +194,33 @@ const playerMarkers = computed(() =>
     </svg>
 
     <!-- Top: what is happening -->
-    <div class="overlay top">
+    <div v-if="title || message || isTravelMode" class="overlay top">
       <h2 v-if="title">{{ title }}</h2>
       <p v-if="message">{{ message }}</p>
       <button v-if="isTravelMode" class="secondary" @click="$emit('back')">Tilbage</button>
     </div>
 
-    <!-- The ways to the selected city -->
-    <div v-if="selectedOptions.length" class="overlay choice">
-      <h3>Til {{ getCity(selectedCityId).name }}</h3>
-      <div v-for="option in selectedOptions" :key="option.route.type" :class="['option', option.route.type]">
-        <span class="kind">{{ option.transport.name }}</span>
-        <span>{{ turnsText(option.turns) }}</span>
-        <span>{{ option.price }} kr.</span>
-        <button :disabled="player.money < option.price" @click="$emit('travel', option.route)">Rejs</button>
-      </div>
-      <p v-if="selectedOptions.every((o) => player.money < o.price)" class="note">
-        Du har ikke råd. Du har {{ player.money }} kr.
-      </p>
-      <button class="secondary" @click="selectedCityId = null">Annuller</button>
+    <!-- Popup next to the clicked city: its name, and the route there if the player can travel to it -->
+    <div
+      v-if="popup"
+      :class="['city-popup', { below: popup.below }]"
+      :style="{ left: `${popup.left}px`, top: `${popup.top}px` }"
+    >
+      <button class="close" title="Luk" @click="selectedCityId = null">×</button>
+      <h3>{{ popup.city.name }}</h3>
+      <p v-if="popup.city.id === fromCityId" class="tag">Du er her</p>
+      <p v-if="popup.city.id === game.destinationId" class="tag destination">🏁 Destination</p>
+      <template v-if="selectedOption">
+        <div :class="['option', selectedOption.route.type]">
+          <span class="kind">{{ selectedOption.transport.name }}</span>
+          <span>{{ turnsText(selectedOption.turns) }}</span>
+          <span>{{ selectedOption.price }} kr.</span>
+          <button :disabled="player.money < selectedOption.price" @click="$emit('travel', selectedOption.route)">
+            Rejs
+          </button>
+        </div>
+        <p v-if="player.money < selectedOption.price" class="note">Du har ikke råd. Du har {{ player.money }} kr.</p>
+      </template>
     </div>
 
     <div class="overlay zoom-buttons">
@@ -248,33 +276,34 @@ svg.dragging {
 .route.available { stroke-width: 6; opacity: 1; }
 .route.selected { stroke-width: 9; }
 
-.hit-area {
-  vector-effect: non-scaling-stroke;
-  fill: none;
-  stroke: transparent;
-  stroke-width: 22;
-  cursor: pointer;
-}
-
 /* Cities */
-.city circle {
+.city .dot {
   fill: #222;
   stroke: white;
   stroke-width: 2.5;
 }
-.city text {
-  font-size: 18px;
-  fill: #111;
-  paint-order: stroke;
-  stroke: white;
-  stroke-width: 4px;
+.city { cursor: pointer; }
+.city:hover .dot { stroke: #2b6cb0; }
+.city.current .dot { fill: #f6c700; stroke: #222; }
+
+/* Cities the player can travel to: white dot and a pulsing blue ring */
+.city.reachable .dot { fill: white; stroke: #2b6cb0; stroke-width: 4; }
+.city .reachable-ring {
+  fill: rgba(43, 108, 176, 0.25);
+  stroke: #2b6cb0;
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 1.4s ease-in-out infinite;
 }
-.city.reachable { cursor: pointer; }
-.city.reachable circle { r: 9; }
-.city.reachable text,
-.city.current text { font-weight: bold; }
-.city.current circle { fill: #f6c700; stroke: #222; r: 11; }
-.city.selected circle { fill: white; stroke: #222; stroke-width: 4; r: 11; }
+.city .click-area { fill: transparent; }
+.city.reachable:hover .dot,
+.city.selected .dot { fill: #2b6cb0; stroke: white; }
+
+@keyframes pulse {
+  0%, 100% { transform: scale(0.8); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.4; }
+}
 
 .city .destination-ring {
   fill: rgba(197, 48, 48, 0.2);
@@ -284,10 +313,6 @@ svg.dragging {
 .city .destination-flag {
   font-size: 22px;
   stroke: none;
-}
-.city.destination > g > text:not(.destination-flag) {
-  font-weight: bold;
-  fill: #9b2c2c;
 }
 
 /* Players: stick figures, drawn twice: a thick outline behind, and the coloured figure on top */
@@ -335,12 +360,61 @@ svg.dragging {
 .top h2 { margin: 0 0 0.25rem; }
 .top p { margin: 0 0 0.75rem; }
 
-.choice {
-  top: 1.25rem;
-  right: 1.25rem;
-  min-width: 320px;
+/* The popup opens from the clicked city: above it, with a small arrow pointing at the city */
+.city-popup {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 22px));
+  min-width: 200px;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
-.choice h3 { margin-top: 0; }
+.city-popup::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-bottom: 0;
+  border-top-color: white;
+}
+.city-popup.below {
+  transform: translate(-50%, 22px);
+}
+.city-popup.below::after {
+  top: -8px;
+  bottom: auto;
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom-color: white;
+}
+.city-popup h3 {
+  margin: 0 1.5rem 0.4rem 0;
+  font-size: 1.2rem;
+}
+.city-popup .close {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  background: none;
+  color: #666;
+  font-size: 1.3rem;
+}
+.city-popup .tag {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  color: #555;
+}
+.city-popup .tag.destination {
+  font-weight: bold;
+  color: #9b2c2c;
+}
+.city-popup .note {
+  margin: 0.3rem 0 0;
+}
 
 .option {
   display: grid;
@@ -348,7 +422,7 @@ svg.dragging {
   align-items: center;
   gap: 0.5rem;
   padding: 0.4rem 0 0.4rem 0.6rem;
-  margin-bottom: 0.4rem;
+  margin-top: 0.4rem;
   border-left: 6px solid;
 }
 .option.train { border-color: var(--train); }

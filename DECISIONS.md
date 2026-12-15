@@ -27,10 +27,12 @@ When a rule changes, update it here so this file always shows the current agreem
 
 ## Screens (PC first)
 - The game is made for PC; every screen fills the whole browser window.
-- **Welcome popup:** on each human player's first turn, a popup says where everyone starts, the destination, and shows the player's first hint.
+- **Intro cutscene:** when a game starts, the map zooms in on the start city ("Næste"), then flies to the destination city ("Start spillet"), and the first turn begins.
+- **Welcome popup:** on each human player's first turn, a popup shows the player's first hint.
 - **City screen:** each human turn starts with a big banner showing the city the player is in, with a picture of the city, and the action buttons. Hints and the player overview open from small buttons.
 - **Map:** the destination city is marked with a red ring and a flag. The map can be zoomed (mouse wheel or + / − buttons) and moved by dragging; "Hele kortet" shows the whole map again.
-- **Travel map:** opened with "Rejs". Routes from the player's city are highlighted. Clicking a route (or city) shows the ways there with turns and price; clicking "Rejs" travels. "Tilbage" closes the map without using the turn.
+- **City names are hidden on the map.** Clicking a city opens a popup next to it with its name (and whether it is the player's city or the destination).
+- **Travel map:** opened with "Rejs". Routes from the player's city are highlighted, and the cities they lead to get a pulsing ring. For those cities, the popup also shows the route with transport, turns and price; clicking "Rejs" travels. "Tilbage" closes the map without using the turn.
 - **Automatic turns** (the computer's, or a travelling player's) are shown on the map, with a message saying what happened.
 - **Quiz** takes over the whole screen.
 - On the map, train and bus lines follow the real tracks and roads (approximately), ferry lines are wavy and stay at sea, and plane lines are straight.
@@ -60,7 +62,7 @@ When a rule changes, update it here so this file always shows the current agreem
 ## Travel
 - A player can only travel along a route from their current city.
 - There are 4 transport types: **train, bus, ferry and plane**.
-- Two cities can be connected by more than one route, e.g. both train and bus. **Train is faster but more expensive; bus is slower but cheaper.**
+- Two cities are connected by **one route only**: the fastest way between them. If train and bus would be equally fast, the cheaper bus is used. (Train is faster but more expensive; bus is slower but cheaper.)
 - **Plane** always takes **1 turn** but is expensive. Flights use real airports and real routes (all to and from København).
 - Every trip takes a number of **turns**. Longer trips take more turns.
   - Each route can have its turn count set by hand (for balance). If it isn't set, it is worked out from the distance and transport type.
