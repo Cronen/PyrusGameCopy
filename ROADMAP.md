@@ -81,10 +81,21 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] Travel price based on distance and transport type
 - [x] Travel time: longer trips take more turns (plane always 1 turn); turns can be set per route
 - [x] Facts (hints) for all 30 cities
-- [~] An interactive map of Denmark showing cities, routes and all players (cities and routes done; player markers to do)
-- [ ] Choose a destination by clicking on the map
+- [x] An interactive map of Denmark showing cities, routes and all players
+- [x] Choose a destination by clicking on the map
 - [x] Make sure it's easy to add more cities later
-- [ ] Layout: map next to the actions on wide screens
+
+### UI overhaul (PC first)
+- [x] Every screen is full screen
+- [x] City screen at the start of each turn: big banner with the city name and a picture (placeholder until pictures are added), and the actions
+- [x] Travel map: routes from the current city highlighted; click a route or city to see the ways there (turns and price), then click Rejs
+- [x] Routes follow roads and train tracks (hand-placed waypoints); ferries are wavy lines at sea; planes are straight
+- [x] Automatic turns (computer, travelling players) are shown on the map with player markers
+- [x] Quiz takes over the whole screen (styling later)
+- [x] Map: zoom (mouse wheel or buttons) and drag to move
+- [x] Welcome popup on each player's first turn (start city, destination, first hint)
+- [x] Destination city marked on the map
+- [ ] City pictures for all 30 cities
 
 **Done when:** The whole game is played on the Denmark map.
 

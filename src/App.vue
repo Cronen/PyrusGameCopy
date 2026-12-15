@@ -13,18 +13,21 @@ import {
 import { getCity } from './game/map.js'
 import { takeComputerTurn } from './game/computer.js'
 import SetupScreen from './components/SetupScreen.vue'
-import PlayersOverview from './components/PlayersOverview.vue'
-import MapView from './components/MapView.vue'
-import PlayerStatus from './components/PlayerStatus.vue'
-import ActionPanel from './components/ActionPanel.vue'
+import CityScreen from './components/CityScreen.vue'
+import TravelMap from './components/TravelMap.vue'
 import QuizPanel from './components/QuizPanel.vue'
-import HintList from './components/HintList.vue'
 
-// How long an automatic turn (the computer's, or a player's who is travelling) is shown, in milliseconds.
+// How long an automatic turn (the computer's, or a player's who is travelling) is shown before it is played,
+// and how long its result stays on screen afterwards, in milliseconds.
 const AUTOMATIC_TURN_DELAY = 1500
 
 const game = ref(null) // null while on the setup screen
-let automaticTurnTimer = null
+const isMapOpen = ref(false) // the current player has opened the map to travel
+const isShowingResult = ref(false) // the result of an automatic turn is still on screen
+const playersWhoSawIntro = ref([]) // the welcome popup is shown once per player, on their first turn
+const automaticTurnTitle = ref('')
+let turnTimer = null
+let resultTimer = null
 
 const player = computed(() => game.value && currentPlayer(game.value))
 const isTravelling = computed(() => game.value && !game.value.winner && !!player.value.trip)
@@ -36,66 +39,119 @@ const turnKey = computed(() => game.value && `${game.value.round}-${game.value.c
 
 function start(names) {
   game.value = newGame(names)
+  playersWhoSawIntro.value = []
 }
 
 function backToSetup() {
-  clearTimeout(automaticTurnTimer)
+  clearTimeout(turnTimer)
+  clearTimeout(resultTimer)
+  isShowingResult.value = false
   game.value = null
 }
 
-// At the start of an automatic turn, wait a moment and then play it:
-// a travelling player continues their trip, and the computer takes its turn.
+function travelBy(route) {
+  isMapOpen.value = false
+  travel(game.value, route)
+}
+
+// At the start of every turn the map is closed. An automatic turn is shown on the map for a moment,
+// then played (a travelling player continues their trip; the computer takes its turn),
+// and its result stays on the map for a moment before the next player's screen appears.
 watch(turnKey, () => {
+  isMapOpen.value = false
   if (!isAutomaticTurn.value) return
-  automaticTurnTimer = setTimeout(() => {
+
+  automaticTurnTitle.value = isTravelling.value
+    ? `${player.value.name} er på vej til ${getCity(player.value.trip.toCityId).name}`
+    : `${player.value.name} tænker...`
+
+  turnTimer = setTimeout(() => {
     if (isTravelling.value) continueTrip(game.value)
     else takeComputerTurn(game.value)
+
+    isShowingResult.value = true
+    clearTimeout(resultTimer)
+    resultTimer = setTimeout(() => (isShowingResult.value = false), AUTOMATIC_TURN_DELAY)
   }, AUTOMATIC_TURN_DELAY)
 })
 </script>
 
 <template>
-  <main>
-    <h1>Skattejagten</h1>
+  <div v-if="!game" class="full-screen centered">
+    <div class="card">
+      <h1>Skattejagten</h1>
+      <SetupScreen @start="start" />
+    </div>
+  </div>
 
-    <SetupScreen v-if="!game" @start="start" />
+  <div v-else-if="game.winner" class="full-screen centered">
+    <div class="card">
+      <h1>{{ game.winner.name }} har vundet!</h1>
+      <p>{{ game.message }}</p>
+      <button @click="backToSetup">Spil igen</button>
+    </div>
+  </div>
 
-    <template v-else>
-      <p class="message">{{ game.message }}</p>
+  <div v-else-if="game.quiz" class="full-screen centered">
+    <QuizPanel class="quiz" :quiz="game.quiz" :player="player" @finish="finishQuiz(game)" />
+  </div>
 
-      <MapView :current-city-id="player.trip ? null : player.cityId" />
+  <TravelMap
+    v-else-if="isAutomaticTurn || isShowingResult"
+    :game="game"
+    mode="watch"
+    :title="automaticTurnTitle"
+    :message="game.message"
+  />
 
-      <PlayersOverview :game="game" />
+  <TravelMap
+    v-else-if="isMapOpen"
+    :game="game"
+    mode="travel"
+    :title="`Rejs fra ${getCity(player.cityId).name}`"
+    message="Klik på en fremhævet rute eller by for at se pris og rejsetid."
+    @travel="travelBy"
+    @back="isMapOpen = false"
+  />
 
-      <div v-if="game.winner" class="panel">
-        <button @click="backToSetup">Spil igen</button>
-      </div>
-
-      <div v-else-if="isTravelling" class="panel">
-        <p>{{ player.name }} er på vej til {{ getCity(player.trip.toCityId).name }}...</p>
-      </div>
-
-      <div v-else-if="isComputerTurn" class="panel">
-        <p>{{ player.name }} tænker...</p>
-      </div>
-
-      <template v-else>
-        <PlayerStatus :game="game" :player="player" />
-
-        <QuizPanel v-if="game.quiz" :quiz="game.quiz" :player="player" @finish="finishQuiz(game)" />
-
-        <template v-else>
-          <ActionPanel
-            :game="game"
-            :player="player"
-            @travel="(route) => travel(game, route)"
-            @search="searchForTreasure(game)"
-            @quiz="startQuiz(game)"
-            @hint="buyHint(game)"
-          />
-          <HintList :hints="player.hints" />
-        </template>
-      </template>
-    </template>
-  </main>
+  <CityScreen
+    v-else
+    :game="game"
+    :player="player"
+    :show-intro="!playersWhoSawIntro.includes(game.currentPlayerIndex)"
+    @close-intro="playersWhoSawIntro.push(game.currentPlayerIndex)"
+    @open-map="isMapOpen = true"
+    @quiz="startQuiz(game)"
+    @hint="buyHint(game)"
+    @search="searchForTreasure(game)"
+  />
 </template>
+
+<style scoped>
+.full-screen {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, #2c5282, #2c7a7b);
+}
+
+.centered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  min-width: 460px;
+  padding: 2rem;
+  border-radius: 12px;
+  background: #f4f1ea;
+}
+
+.card h1 {
+  margin-top: 0;
+}
+
+.quiz {
+  width: min(800px, 90vw);
+}
+</style>

@@ -1,0 +1,98 @@
+// Zoom (mouse wheel or buttons) and drag-to-move for an SVG, by changing its viewBox.
+// A drag is not treated as a click, so clicking routes and cities still works after moving the map.
+
+import { ref, reactive, computed, onBeforeUnmount } from 'vue'
+
+const MAX_ZOOM = 5
+const WHEEL_STEP = 1.2
+const DRAG_THRESHOLD = 5 // pixels the mouse must move before it counts as a drag
+
+// svgRef: a ref to the <svg> element. width/height: the size of the full map in SVG units.
+export function usePanZoom(svgRef, width, height) {
+  const view = reactive({ x: 0, y: 0, w: width }) // the visible part of the map
+  const viewHeight = computed(() => (view.w * height) / width)
+  const zoom = computed(() => width / view.w) // 1 = the whole map
+  const viewBox = computed(() => `${view.x} ${view.y} ${view.w} ${viewHeight.value}`)
+  const isDragging = ref(false)
+
+  // Keeps the view inside the map.
+  function clamp() {
+    view.w = Math.min(width, Math.max(width / MAX_ZOOM, view.w))
+    view.x = Math.min(width - view.w, Math.max(0, view.x))
+    view.y = Math.min(height - viewHeight.value, Math.max(0, view.y))
+  }
+
+  // A point on the screen, in map coordinates.
+  function toMap(clientX, clientY) {
+    return new DOMPoint(clientX, clientY).matrixTransform(svgRef.value.getScreenCTM().inverse())
+  }
+
+  // Zooms in (factor > 1) or out (factor < 1), keeping the point under the mouse in the same place.
+  function zoomAt(factor, clientX, clientY) {
+    const point = toMap(clientX, clientY)
+    const oldWidth = view.w
+    view.w = Math.min(width, Math.max(width / MAX_ZOOM, oldWidth / factor))
+    const k = view.w / oldWidth
+    view.x = point.x - (point.x - view.x) * k
+    view.y = point.y - (point.y - view.y) * k
+    clamp()
+  }
+
+  // For zoom buttons: zoom around the middle of the screen.
+  function zoomBy(factor) {
+    const rect = svgRef.value.getBoundingClientRect()
+    zoomAt(factor, rect.left + rect.width / 2, rect.top + rect.height / 2)
+  }
+
+  function reset() {
+    Object.assign(view, { x: 0, y: 0, w: width })
+  }
+
+  function onWheel(event) {
+    zoomAt(event.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP, event.clientX, event.clientY)
+  }
+
+  // Dragging: follows the mouse while the left button is held down.
+  let drag = null
+  let didDrag = false
+
+  function onPointerDown(event) {
+    if (event.button !== 0) return
+    const pixelsPerUnit = svgRef.value.getScreenCTM().a
+    drag = { startX: event.clientX, startY: event.clientY, viewX: view.x, viewY: view.y, pixelsPerUnit }
+    didDrag = false
+    window.addEventListener('pointermove', onPointerMove)
+    window.addEventListener('pointerup', onPointerUp)
+  }
+
+  function onPointerMove(event) {
+    const dx = event.clientX - drag.startX
+    const dy = event.clientY - drag.startY
+    if (!didDrag && Math.hypot(dx, dy) < DRAG_THRESHOLD) return
+    didDrag = true
+    isDragging.value = true
+    view.x = drag.viewX - dx / drag.pixelsPerUnit
+    view.y = drag.viewY - dy / drag.pixelsPerUnit
+    clamp()
+  }
+
+  function onPointerUp() {
+    drag = null
+    isDragging.value = false
+    window.removeEventListener('pointermove', onPointerMove)
+    window.removeEventListener('pointerup', onPointerUp)
+  }
+
+  // Use as a capturing click listener on the svg: stops the click that ends a drag from selecting anything.
+  function onClickCapture(event) {
+    if (didDrag) {
+      event.stopPropagation()
+      didDrag = false
+    }
+  }
+
+  // If the map closes in the middle of a drag, stop listening to the mouse.
+  onBeforeUnmount(onPointerUp)
+
+  return { viewBox, zoom, isDragging, zoomBy, reset, onWheel, onPointerDown, onClickCapture }
+}

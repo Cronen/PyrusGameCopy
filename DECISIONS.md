@@ -25,6 +25,16 @@ When a rule changes, update it here so this file always shows the current agreem
   - **Search for the treasure** in the current city
 - Players can look at their hints and the map at any time. This doesn't use up the action.
 
+## Screens (PC first)
+- The game is made for PC; every screen fills the whole browser window.
+- **Welcome popup:** on each human player's first turn, a popup says where everyone starts, the destination, and shows the player's first hint.
+- **City screen:** each human turn starts with a big banner showing the city the player is in, with a picture of the city, and the action buttons. Hints and the player overview open from small buttons.
+- **Map:** the destination city is marked with a red ring and a flag. The map can be zoomed (mouse wheel or + / − buttons) and moved by dragging; "Hele kortet" shows the whole map again.
+- **Travel map:** opened with "Rejs". Routes from the player's city are highlighted. Clicking a route (or city) shows the ways there with turns and price; clicking "Rejs" travels. "Tilbage" closes the map without using the turn.
+- **Automatic turns** (the computer's, or a travelling player's) are shown on the map, with a message saying what happened.
+- **Quiz** takes over the whole screen.
+- On the map, train and bus lines follow the real tracks and roads (approximately), ferry lines are wavy and stay at sea, and plane lines are straight.
+
 ## What Players Can See
 - Nothing is hidden between turns on the shared device. A player's hints only help with their own treasure, so they are useless to the others.
 - Everyone can see each player's current city and whether they have found their treasure.

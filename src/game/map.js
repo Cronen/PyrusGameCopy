@@ -52,3 +52,9 @@ export function getTripCounts(fromId) {
   }
   return trips
 }
+
+// The points of a route's line on the map: from the first city, through its via points, to the second city.
+export function getRoutePoints(route) {
+  const via = (route.via ?? []).map(([lat, lon]) => ({ lat, lon }))
+  return [getCity(route.from), ...via, getCity(route.to)].map(getMapPosition)
+}
