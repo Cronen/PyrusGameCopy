@@ -12,6 +12,7 @@ import {
 import { takeComputerTurn } from './game/computer.js'
 import SetupScreen from './components/SetupScreen.vue'
 import PlayersOverview from './components/PlayersOverview.vue'
+import MapView from './components/MapView.vue'
 import PlayerStatus from './components/PlayerStatus.vue'
 import ActionPanel from './components/ActionPanel.vue'
 import QuizPanel from './components/QuizPanel.vue'
@@ -50,6 +51,8 @@ watch(isComputerTurn, (computerToMove) => {
 
     <template v-else>
       <p class="message">{{ game.message }}</p>
+
+      <MapView :current-city-id="player.cityId" />
 
       <PlayersOverview :game="game" />
 

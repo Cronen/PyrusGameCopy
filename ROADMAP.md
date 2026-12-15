@@ -79,7 +79,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 - [ ] Decide on the list of about 30 cities and how they connect
 - [ ] Give each route a transport type (e.g. train, ferry, bridge)
 - [ ] Travel price based on distance and transport type
-- [ ] An interactive map of Denmark showing cities, routes and both players
+- [~] An interactive map of Denmark showing cities, routes and all players (map and cities done; routes and players to do)
 - [ ] Choose a destination by clicking on the map
 - [ ] Make sure it's easy to add more cities later
 

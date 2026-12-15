@@ -1,5 +1,6 @@
 // Test map. It is replaced by the real ~30-city map in Phase 5.
-// lat/lon are the city's coordinates (for the map in Phase 5).
+// lat/lon are the city's real coordinates; the map position is calculated from them (see map.js).
+// labelLeft: true puts the name on the left of the dot, where it would otherwise overlap a neighbour.
 // facts are the city's hints: 4–7 per city. They must not name the city.
 
 export const cities = [
@@ -23,6 +24,7 @@ export const cities = [
     name: 'Roskilde',
     lat: 55.642,
     lon: 12.08,
+    labelLeft: true,
     facts: [
       'I byens domkirke er mange danske konger og dronninger begravet.',
       'Byen holder hvert år en af Nordeuropas største musikfestivaler.',
