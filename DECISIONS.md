@@ -48,8 +48,15 @@ When a rule changes, update it here so this file always shows the current agreem
 - Questions aren't repeated in a game until every question in that difficulty level has been used. All players share the same pool of questions.
 
 ## Travel
-- A player can only travel to cities connected to their current city.
-- The price of a trip depends on its **distance** and its **transport type** (e.g. train, ferry, bridge).
+- A player can only travel along a route from their current city.
+- There are 4 transport types: **train, bus, ferry and plane**.
+- Two cities can be connected by more than one route, e.g. both train and bus. **Train is faster but more expensive; bus is slower but cheaper.**
+- **Plane** always takes **1 turn** but is expensive. Flights use real airports and real routes (all to and from København).
+- Every trip takes a number of **turns**. Longer trips take more turns.
+  - Each route can have its turn count set by hand (for balance). If it isn't set, it is worked out from the distance and transport type.
+- The **price** of a trip depends on its distance and transport type (plane has a fixed price).
+- Travelling uses up the turn. On a trip that takes more than 1 turn, the player's next turns are **skipped** until they arrive, with a short message like "Anna er på vej til Odense".
+- A player who can't afford a trip can't take it; this doesn't use up the turn.
 
 ## Hints
 - All hints are **facts about the treasure city**. They never name the city. They can be things like:
@@ -67,8 +74,9 @@ When a rule changes, update it here so this file always shows the current agreem
 - If it's the right city, they get the treasure. If not, the turn is wasted.
 
 ## Map
-- A map of Denmark with about **30 cities and towns** to start with.
-- It must be easy to add more cities and connections later.
+- A map of Denmark (Simplemaps.com, free for commercial use) with **30 cities** and the routes between them.
+- Cities are placed on the map from their real coordinates.
+- It must be easy to add more cities and routes later.
 
 ## Computer Opponent
 - **Simple**: it plays like a person and follows the same rules as everyone else.
@@ -77,7 +85,8 @@ When a rule changes, update it here so this file always shows the current agreem
   2. After that, each turn it decides at random whether it is "sure". If not, it buys another hint. If no hints are left, it is sure.
   3. When sure, it picks a city to search. Usually it's the right one, but sometimes it's a **wrong city 2 trips away** from the right one (1 trip away if no city fits). The start and destination cities are never picked. This can happen at most once per game.
   4. After a wrong search it buys 1 more hint (if any are left) and then goes to the right city.
-  5. With the treasure, it travels to the destination by the shortest route.
+  5. With the treasure, it travels to the destination.
+- It always travels the fastest way (fewest turns) it can currently afford.
 - Whenever it can't afford what it wants to do, it takes a quiz instead.
 - It answers quiz questions correctly with a chance that drops by difficulty.
 - Its turn is shown with a short "thinking" pause, followed by a message saying what it did.
@@ -86,7 +95,7 @@ When a rule changes, update it here so this file always shows the current agreem
 - Starting money
 - How much a correct quiz answer pays, and the size of the all-correct bonus
 - Hint price
-- Exact formula for travel prices (distance × transport type)
-- The list of cities and their connections
+- Travel numbers: km per turn and price per km for each transport type, and the plane price
+- Whether some routes need their turn count set by hand (e.g. Køge–Rønne ferry is 5 turns by default)
 - How the destination city and starting city are chosen (random or fixed)
 - Computer settings: chance of being sure after each hint, chance of a wrong guess, quiz accuracy per difficulty

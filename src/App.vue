@@ -8,7 +8,9 @@ import {
   startQuiz,
   finishQuiz,
   buyHint,
+  continueTrip,
 } from './game/game.js'
+import { getCity } from './game/map.js'
 import { takeComputerTurn } from './game/computer.js'
 import SetupScreen from './components/SetupScreen.vue'
 import PlayersOverview from './components/PlayersOverview.vue'
@@ -18,28 +20,37 @@ import ActionPanel from './components/ActionPanel.vue'
 import QuizPanel from './components/QuizPanel.vue'
 import HintList from './components/HintList.vue'
 
-// How long the computer "thinks" before acting, in milliseconds.
-const COMPUTER_DELAY = 1500
+// How long an automatic turn (the computer's, or a player's who is travelling) is shown, in milliseconds.
+const AUTOMATIC_TURN_DELAY = 1500
 
 const game = ref(null) // null while on the setup screen
-let computerTimer = null
+let automaticTurnTimer = null
 
 const player = computed(() => game.value && currentPlayer(game.value))
+const isTravelling = computed(() => game.value && !game.value.winner && !!player.value.trip)
 const isComputerTurn = computed(() => game.value && !game.value.winner && player.value.isComputer)
+const isAutomaticTurn = computed(() => isTravelling.value || isComputerTurn.value)
+
+// Changes every time a new turn starts.
+const turnKey = computed(() => game.value && `${game.value.round}-${game.value.currentPlayerIndex}`)
 
 function start(names) {
   game.value = newGame(names)
 }
 
 function backToSetup() {
-  clearTimeout(computerTimer)
+  clearTimeout(automaticTurnTimer)
   game.value = null
 }
 
-// When it becomes the computer's turn, wait a moment and then let it act.
-watch(isComputerTurn, (computerToMove) => {
-  if (!computerToMove) return
-  computerTimer = setTimeout(() => takeComputerTurn(game.value), COMPUTER_DELAY)
+// At the start of an automatic turn, wait a moment and then play it:
+// a travelling player continues their trip, and the computer takes its turn.
+watch(turnKey, () => {
+  if (!isAutomaticTurn.value) return
+  automaticTurnTimer = setTimeout(() => {
+    if (isTravelling.value) continueTrip(game.value)
+    else takeComputerTurn(game.value)
+  }, AUTOMATIC_TURN_DELAY)
 })
 </script>
 
@@ -52,12 +63,16 @@ watch(isComputerTurn, (computerToMove) => {
     <template v-else>
       <p class="message">{{ game.message }}</p>
 
-      <MapView :current-city-id="player.cityId" />
+      <MapView :current-city-id="player.trip ? null : player.cityId" />
 
       <PlayersOverview :game="game" />
 
       <div v-if="game.winner" class="panel">
         <button @click="backToSetup">Spil igen</button>
+      </div>
+
+      <div v-else-if="isTravelling" class="panel">
+        <p>{{ player.name }} er på vej til {{ getCity(player.trip.toCityId).name }}...</p>
       </div>
 
       <div v-else-if="isComputerTurn" class="panel">
@@ -73,7 +88,7 @@ watch(isComputerTurn, (computerToMove) => {
           <ActionPanel
             :game="game"
             :player="player"
-            @travel="(cityId) => travel(game, cityId)"
+            @travel="(route) => travel(game, route)"
             @search="searchForTreasure(game)"
             @quiz="startQuiz(game)"
             @hint="buyHint(game)"

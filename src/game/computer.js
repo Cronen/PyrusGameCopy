@@ -4,7 +4,7 @@
 // 1. It always buys at least one hint.
 // 2. After that, each turn it decides at random whether it is "sure". If not, it buys another hint.
 // 3. When sure, it picks a target: usually the right city, but sometimes (once per game)
-//    a wrong city 2 trips away from the right one. It travels there and searches.
+//    a wrong city 2 trips away from the right one. It travels there by the fastest way it can afford, and searches.
 // 4. After a wrong search it buys one more hint and then goes to the right city.
 // 5. With the treasure it travels to the destination.
 // Whenever it can't afford what it wants to do, it takes a quiz instead.
@@ -18,10 +18,10 @@ import {
   hintsLeftToBuy,
   startQuiz,
   finishQuiz,
-  TRAVEL_PRICE,
   HINT_PRICE,
 } from './game.js'
-import { getTripCounts, getNextStep } from './map.js'
+import { getTripCounts } from './map.js'
+import { getFastestNextStep } from './travel.js'
 import { answerQuestion, nextQuestion } from './quiz.js'
 import { pickRandom } from './random.js'
 
@@ -97,9 +97,11 @@ function chooseTarget(game, player, memory) {
   return pickRandom(candidates)
 }
 
+// Takes the next step on the fastest way it can afford. If it can't afford any way there, it takes a quiz.
 function moveTowards(game, player, targetId) {
-  if (player.money < TRAVEL_PRICE) return playQuiz(game, player)
-  travel(game, getNextStep(player.cityId, targetId).id)
+  const step = getFastestNextStep(player.cityId, targetId, player.money)
+  if (!step) return playQuiz(game, player)
+  travel(game, step.route)
 }
 
 function buyHintOrQuiz(game, player, memory) {

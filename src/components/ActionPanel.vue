@@ -1,26 +1,34 @@
 <script setup>
 import { computed } from 'vue'
-import { canBuyHint, hintsLeftToBuy, TRAVEL_PRICE, HINT_PRICE } from '../game/game.js'
-import { getConnections } from '../game/map.js'
+import { canBuyHint, hintsLeftToBuy, HINT_PRICE } from '../game/game.js'
+import { getTravelOptions, turnsText } from '../game/travel.js'
 
 const props = defineProps({ game: Object, player: Object })
 defineEmits(['travel', 'search', 'quiz', 'hint'])
 
-const connections = computed(() => getConnections(props.player.cityId))
+// Sorted by city name, and the fastest first when there are several ways to the same city.
+const travelOptions = computed(() =>
+  getTravelOptions(props.player.cityId).sort(
+    (a, b) => a.to.name.localeCompare(b.to.name, 'da') || a.turns - b.turns,
+  ),
+)
 </script>
 
 <template>
   <section class="panel">
     <h2>Vælg en handling</h2>
 
-    <h3>Rejs ({{ TRAVEL_PRICE }} kr.)</h3>
-    <div class="buttons">
+    <h3>Rejs</h3>
+    <div class="travel-options">
       <button
-        v-for="city in connections"
-        :key="city.id"
-        @click="$emit('travel', city.id)"
+        v-for="option in travelOptions"
+        :key="option.to.id + option.route.type"
+        :class="['travel', option.route.type]"
+        :disabled="player.money < option.price"
+        @click="$emit('travel', option.route)"
       >
-        {{ city.name }}
+        <strong>{{ option.to.name }}</strong>
+        <span>{{ option.transport.name }} · {{ turnsText(option.turns) }} · {{ option.price }} kr.</span>
       </button>
     </div>
 
@@ -39,3 +47,29 @@ const connections = computed(() => getConnections(props.player.cityId))
     </button>
   </section>
 </template>
+
+<style scoped>
+.travel-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.5rem;
+}
+
+.travel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  border-left: 6px solid transparent;
+}
+
+.travel span {
+  font-size: 0.85rem;
+}
+
+/* The left edge shows the transport type, in the same colours as the map. */
+.travel.train { border-left-color: var(--train); }
+.travel.bus { border-left-color: var(--bus); }
+.travel.ferry { border-left-color: var(--ferry); }
+.travel.plane { border-left-color: var(--plane); }
+</style>

@@ -15,7 +15,8 @@ defineProps({ game: Object })
         :class="{ current: index === game.currentPlayerIndex && !game.winner }"
       >
         <td>{{ player.name }}</td>
-        <td>{{ getCity(player.cityId).name }}</td>
+        <td v-if="player.trip">På vej til {{ getCity(player.trip.toCityId).name }}</td>
+        <td v-else>{{ getCity(player.cityId).name }}</td>
         <td>{{ player.hasTreasure ? 'Har fundet sin skat' : 'Leder efter sin skat' }}</td>
       </tr>
     </table>

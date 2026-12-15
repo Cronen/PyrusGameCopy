@@ -3,13 +3,14 @@
 // Every action is taken by the current player (whoever's turn it is).
 
 import { cities } from '../data/cities.js'
-import { getCity, getConnections } from './map.js'
+import { getCity } from './map.js'
+import { getTravelOptions, turnsText } from './travel.js'
 import { createQuizRound } from './quiz.js'
 import { pickRandom, shuffle } from './random.js'
 
 // Placeholder values. The real numbers are decided in Phase 6.
+// Travel prices are set in travel.js.
 export const STARTING_MONEY = 300
-export const TRAVEL_PRICE = 100
 export const HINT_PRICE = 100
 
 // Each player starts with one hint and can buy at most this many more.
@@ -37,6 +38,7 @@ export function newGame(humanNames) {
       money: STARTING_MONEY,
       treasureCityId: treasureCity.id,
       hasTreasure: false,
+      trip: null, // { toCityId, type, turnsLeft } while on a trip that takes several turns
       hints: [startingHint],
       unboughtFacts,
     }
@@ -69,34 +71,68 @@ function endTurn(game, message) {
   }
 }
 
-export function travel(game, cityId) {
+// Whether the current player can take an action now. Not while a quiz is running or while on a trip.
+function canAct(game) {
+  return !game.winner && !game.quiz && !currentPlayer(game).trip
+}
+
+// route: one of the routes from the player's city (see getTravelOptions in travel.js).
+// A 1-turn trip arrives right away. A longer trip uses this turn and the player's next turns (see continueTrip).
+export function travel(game, route) {
   const player = currentPlayer(game)
-  const isConnected = getConnections(player.cityId).some((c) => c.id === cityId)
-  if (game.winner || game.quiz || !isConnected) return
+  const option = getTravelOptions(player.cityId).find((o) => o.route === route)
+  if (!canAct(game) || !option) return
 
   // Not being able to afford a trip is not an action, so the turn doesn't end.
-  if (player.money < TRAVEL_PRICE) {
-    game.message = 'Du har ikke råd til at rejse.'
+  if (player.money < option.price) {
+    game.message = 'Du har ikke råd til den rejse.'
     return
   }
 
-  player.money -= TRAVEL_PRICE
-  player.cityId = cityId
-  const city = getCity(cityId)
+  player.money -= option.price
+  const transport = option.transport.definite // e.g. "toget"
+
+  if (option.turns === 1) {
+    arrive(game, player, option.to, `${player.name} tog ${transport} til ${option.to.name}.`)
+    return
+  }
+
+  player.trip = { toCityId: option.to.id, type: option.route.type, turnsLeft: option.turns - 1 }
+  endTurn(game, `${player.name} tog ${transport} mod ${option.to.name}. Rejsen tager ${turnsText(option.turns)}.`)
+}
+
+// A turn while on a trip: the player can't do anything else, and arrives when the trip is over.
+export function continueTrip(game) {
+  const player = currentPlayer(game)
+  const trip = player.trip
+  if (game.winner || !trip) return
+
+  const city = getCity(trip.toCityId)
+  trip.turnsLeft--
+  if (trip.turnsLeft === 0) {
+    arrive(game, player, city, `${player.name} er ankommet til ${city.name}.`)
+  } else {
+    endTurn(game, `${player.name} er på vej til ${city.name} (${turnsText(trip.turnsLeft)} tilbage).`)
+  }
+}
+
+function arrive(game, player, city, message) {
+  player.cityId = city.id
+  player.trip = null
 
   // Arriving at the destination with the treasure wins right away.
-  if (player.hasTreasure && cityId === game.destinationId) {
+  if (player.hasTreasure && city.id === game.destinationId) {
     game.winner = player
     game.message = `${player.name} har bragt sin skat til ${city.name} og har vundet!`
     return
   }
 
-  endTurn(game, `${player.name} rejste til ${city.name}.`)
+  endTurn(game, message)
 }
 
 export function searchForTreasure(game) {
   const player = currentPlayer(game)
-  if (game.winner || game.quiz || player.hasTreasure) return
+  if (!canAct(game) || player.hasTreasure) return
 
   const city = getCity(player.cityId)
   if (player.cityId === player.treasureCityId) {
@@ -117,7 +153,7 @@ export function hintsLeftToBuy(player) {
 // Whether the current player can buy a hint at all (not counting money).
 export function canBuyHint(game) {
   const player = currentPlayer(game)
-  return !game.winner && !game.quiz && !player.hasTreasure && hintsLeftToBuy(player) > 0
+  return canAct(game) && !player.hasTreasure && hintsLeftToBuy(player) > 0
 }
 
 export function buyHint(game) {
@@ -137,7 +173,7 @@ export function buyHint(game) {
 
 // "Earn money": starts a quiz round. The turn ends when the round is closed with finishQuiz.
 export function startQuiz(game) {
-  if (game.winner || game.quiz) return
+  if (!canAct(game)) return
   game.quiz = createQuizRound(game.usedQuestions)
 }
 

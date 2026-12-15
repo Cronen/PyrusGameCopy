@@ -28,11 +28,12 @@ export function getCity(id) {
   return cities.find((city) => city.id === id)
 }
 
-// All cities connected to the given city by a route.
+// All cities connected to the given city by at least one route (each city listed once).
 export function getConnections(cityId) {
-  return routes
-    .filter((route) => route.includes(cityId))
-    .map((route) => getCity(route[0] === cityId ? route[1] : route[0]))
+  const ids = routes
+    .filter((route) => route.from === cityId || route.to === cityId)
+    .map((route) => (route.from === cityId ? route.to : route.from))
+  return [...new Set(ids)].map(getCity)
 }
 
 // Number of trips from one city to every other city (breadth-first search).
@@ -50,12 +51,4 @@ export function getTripCounts(fromId) {
     }
   }
   return trips
-}
-
-// The next city to travel to on the shortest route (fewest trips) from one city to another.
-export function getNextStep(fromId, toId) {
-  const tripsToTarget = getTripCounts(toId)
-  return getConnections(fromId).reduce((best, city) =>
-    tripsToTarget[city.id] < tripsToTarget[best.id] ? city : best,
-  )
 }

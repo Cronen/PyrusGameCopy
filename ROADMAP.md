@@ -76,12 +76,15 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 ## Phase 5 – Map of Denmark
 **Goal:** Replace the test map with the real one.
 
-- [ ] Decide on the list of about 30 cities and how they connect
-- [ ] Give each route a transport type (e.g. train, ferry, bridge)
-- [ ] Travel price based on distance and transport type
-- [~] An interactive map of Denmark showing cities, routes and all players (map and cities done; routes and players to do)
+- [x] Decide on the list of about 30 cities and how they connect
+- [x] Give each route a transport type (train, bus, ferry, plane), with several routes allowed between two cities
+- [x] Travel price based on distance and transport type
+- [x] Travel time: longer trips take more turns (plane always 1 turn); turns can be set per route
+- [x] Facts (hints) for all 30 cities
+- [~] An interactive map of Denmark showing cities, routes and all players (cities and routes done; player markers to do)
 - [ ] Choose a destination by clicking on the map
-- [ ] Make sure it's easy to add more cities later
+- [x] Make sure it's easy to add more cities later
+- [ ] Layout: map next to the actions on wide screens
 
 **Done when:** The whole game is played on the Denmark map.
 
