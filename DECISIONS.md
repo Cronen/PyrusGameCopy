@@ -1,0 +1,67 @@
+# Agreed Game Rules
+
+This file records the game rules we have agreed on. It adds detail to `GAME_DESIGN.md`.
+When a rule changes, update it here so this file always shows the current agreement.
+
+## General
+- The whole game is in **Danish**, including the UI, the quiz questions and the hints.
+- Two players: the human player and one computer opponent.
+
+## Game Setup
+- Both players start in the same city.
+- At the start of the game a **destination city** is picked. It is the same for both players, and both can see it from the start.
+- Each player gets their own **treasure city**, and the two treasure cities are always different.
+- A treasure city is never the starting city or the destination city.
+- Each player starts with one hint about their treasure city.
+
+## Turns
+- Players take turns.
+- On a turn a player takes **exactly one action**, and then the turn ends:
+  - **Earn money** by answering quiz questions
+  - **Travel** to a city connected to the current one
+  - **Buy a hint** about the treasure city
+  - **Search for the treasure** in the current city
+- Players can look at their hints and the map at any time. This doesn't use up the action.
+
+## Winning
+- A player has to find their treasure first and then bring it to the destination city.
+- The first player to **arrive at the destination city with their treasure** wins right away. Delivering it is not a separate action.
+
+## Quiz (Earning Money)
+- Questions get harder through the round:
+  - 3 easy
+  - 3 medium
+  - 3 hard
+  - 1 very hard
+- That makes a maximum of 10 questions per turn.
+- The player keeps answering until they give a wrong answer or finish all 10.
+- Every correct answer earns money.
+- Answering all 10 correctly gives a small bonus.
+
+## Travel
+- A player can only travel to cities connected to their current city.
+- The price of a trip depends on its **distance** and its **transport type** (e.g. train, ferry, bridge).
+
+## Hints
+- Hints are a **mix** of:
+  - facts about the city (e.g. "Byen har en berømt domkirke")
+  - clues that narrow down where it is (e.g. region, direction or distance)
+
+## Searching for the Treasure
+- A player searches in the city they are currently in.
+- If it's the right city, they get the treasure. If not, the turn is wasted.
+
+## Map
+- A map of Denmark with about **30 cities and towns** to start with.
+- It must be easy to add more cities and connections later.
+
+## Computer Opponent
+- **Simple**: it makes reasonable choices with some randomness and doesn't always answer quiz questions correctly.
+
+## Still to Decide
+- Starting money
+- How much each quiz difficulty level pays, and the size of the all-correct bonus
+- Hint price
+- Exact formula for travel prices (distance × transport type)
+- The list of cities and their connections
+- How the destination city and starting city are chosen (random or fixed)

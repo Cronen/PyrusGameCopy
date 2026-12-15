@@ -1,0 +1,113 @@
+# Roadmap
+
+We build the game in small steps. Each phase should end with something playable that we can try out before moving on.
+The rules themselves are in `DECISIONS.md`. When a phase settles an open question, update that file too.
+
+Status: `[ ]` not started · `[~]` in progress · `[x]` done
+
+---
+
+## Phase 0 – Project Setup
+**Goal:** An empty Vue app that runs in the browser.
+
+- [x] Create a Vue project (Vite)
+- [x] Set up a basic folder structure (components, game logic, data)
+- [x] Set up git
+
+**Done when:** `npm run dev` shows a start page.
+
+---
+
+## Phase 1 – Minimal Playable Game (single player)
+**Goal:** The core game with as little as possible: travel, search and deliver.
+
+- [x] A small test map with about 5–6 cities, shown as a simple list or plain boxes (no real map yet)
+- [x] Game setup: start city, destination city and treasure city, following the rules in `DECISIONS.md`
+- [x] A fixed amount of starting money (placeholder value)
+- [x] Travel to a connected city for a flat placeholder price
+- [x] Search for the treasure in the current city
+- [x] One starting hint, written by hand
+- [x] Win by arriving at the destination city with the treasure
+- [x] One action per turn and a turn counter
+
+**Done when:** One player can play a full game from start to win.
+
+---
+
+## Phase 2 – Quiz System
+**Goal:** Players can earn money.
+
+- [ ] A small set of Danish questions for each difficulty level (easy, medium, hard, very hard)
+- [ ] An "earn money" round: 3 easy, 3 medium, 3 hard and 1 very hard, which stops at the first wrong answer
+- [ ] Money for each correct answer, and a bonus for getting all 10 right (placeholder values)
+- [ ] Questions are kept in a data file so it's easy to add more
+
+**Done when:** You can earn money from the quiz and spend it on travel.
+
+---
+
+## Phase 3 – Hints
+**Goal:** The full hint system.
+
+- [ ] Hints about facts for each city (written by hand in the data)
+- [ ] Location hints worked out from the map (region, direction, distance)
+- [ ] A "buy hint" action (placeholder price)
+- [ ] A view where the player can read all their hints
+
+**Done when:** You can find the treasure by working through the hints.
+
+---
+
+## Phase 4 – Computer Opponent
+**Goal:** Play against the computer.
+
+- [ ] Two players taking turns
+- [ ] Each player gets their own treasure city (always different from the other's)
+- [ ] A simple computer opponent that picks reasonable actions with some randomness
+- [ ] The computer answers quiz questions correctly only some of the time
+- [ ] Show what the computer did on its turn
+
+**Done when:** A full game against the computer works, from start to winner.
+
+---
+
+## Phase 5 – Map of Denmark
+**Goal:** Replace the test map with the real one.
+
+- [ ] Decide on the list of about 30 cities and how they connect
+- [ ] Give each route a transport type (e.g. train, ferry, bridge)
+- [ ] Travel price based on distance and transport type
+- [ ] An interactive map of Denmark showing cities, routes and both players
+- [ ] Choose a destination by clicking on the map
+- [ ] Make sure it's easy to add more cities later
+
+**Done when:** The whole game is played on the Denmark map.
+
+---
+
+## Phase 6 – Balancing and Content
+**Goal:** Make the game fun and fair.
+
+- [ ] Settle the starting money, quiz rewards, bonus, hint price and travel prices
+- [ ] Add more quiz questions
+- [ ] Add more city facts for hints
+- [ ] Test-play and adjust
+
+**Done when:** All the placeholder numbers are gone and `DECISIONS.md` has no open items left.
+
+---
+
+## Phase 7 – Polish
+**Goal:** A finished feel.
+
+- [ ] Start screen and end screen
+- [ ] Better visuals and animations (e.g. players moving along routes)
+- [ ] Sound (optional)
+- [ ] Ideas we come up with along the way
+
+---
+
+## Ideas for Later
+Ideas that aren't part of the plan yet go here.
+
+-
