@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { getConnections, TRAVEL_PRICE } from '../game/game.js'
 
 const props = defineProps({ game: Object })
-defineEmits(['travel', 'search'])
+defineEmits(['travel', 'search', 'quiz'])
 
 const connections = computed(() => getConnections(props.game.player.cityId))
 </script>
@@ -22,6 +22,9 @@ const connections = computed(() => getConnections(props.game.player.cityId))
         {{ city.name }}
       </button>
     </div>
+
+    <h3>Tjen penge</h3>
+    <button @click="$emit('quiz')">Start quiz</button>
 
     <h3>Led efter skatten</h3>
     <button :disabled="game.player.hasTreasure" @click="$emit('search')">

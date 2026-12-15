@@ -34,9 +34,11 @@ When a rule changes, update it here so this file always shows the current agreem
   - 3 hard
   - 1 very hard
 - That makes a maximum of 10 questions per turn.
-- The player keeps answering until they give a wrong answer or finish all 10.
-- Every correct answer earns money.
+- Each question is **multiple choice with 4 options**.
+- The player keeps answering until they give a wrong answer or finish all 10. There is no way to stop early.
+- Every correct answer earns the **same amount**, whatever the difficulty. A wrong answer ends the round, but the player **keeps** what they have earned so far.
 - Answering all 10 correctly gives a small bonus.
+- Questions aren't repeated in a game until every question in that difficulty level has been used.
 
 ## Travel
 - A player can only travel to cities connected to their current city.
@@ -60,7 +62,7 @@ When a rule changes, update it here so this file always shows the current agreem
 
 ## Still to Decide
 - Starting money
-- How much each quiz difficulty level pays, and the size of the all-correct bonus
+- How much a correct quiz answer pays, and the size of the all-correct bonus
 - Hint price
 - Exact formula for travel prices (distance × transport type)
 - The list of cities and their connections

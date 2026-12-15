@@ -37,10 +37,10 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 ## Phase 2 – Quiz System
 **Goal:** Players can earn money.
 
-- [ ] A small set of Danish questions for each difficulty level (easy, medium, hard, very hard)
-- [ ] An "earn money" round: 3 easy, 3 medium, 3 hard and 1 very hard, which stops at the first wrong answer
-- [ ] Money for each correct answer, and a bonus for getting all 10 right (placeholder values)
-- [ ] Questions are kept in a data file so it's easy to add more
+- [x] A small set of Danish questions for each difficulty level (easy, medium, hard, very hard)
+- [x] An "earn money" round: 3 easy, 3 medium, 3 hard and 1 very hard, which stops at the first wrong answer
+- [x] Money for each correct answer, and a bonus for getting all 10 right (placeholder values)
+- [x] Questions are kept in a data file so it's easy to add more
 
 **Done when:** You can earn money from the quiz and spend it on travel.
 

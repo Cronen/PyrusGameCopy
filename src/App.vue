@@ -1,6 +1,7 @@
 <script setup>
 import { reactive } from 'vue'
-import { newGame, travel, searchForTreasure } from './game/game.js'
+import { newGame, travel, searchForTreasure, startQuiz, finishQuiz } from './game/game.js'
+import QuizPanel from './components/QuizPanel.vue'
 import PlayerStatus from './components/PlayerStatus.vue'
 import ActionPanel from './components/ActionPanel.vue'
 import HintList from './components/HintList.vue'
@@ -24,11 +25,19 @@ function restart() {
       <button @click="restart">Spil igen</button>
     </div>
 
+    <QuizPanel
+      v-else-if="game.quiz"
+      :quiz="game.quiz"
+      :player="game.player"
+      @finish="finishQuiz(game)"
+    />
+
     <template v-else>
       <ActionPanel
         :game="game"
         @travel="(cityId) => travel(game, cityId)"
         @search="searchForTreasure(game)"
+        @quiz="startQuiz(game)"
       />
       <HintList :hints="game.player.hints" />
     </template>

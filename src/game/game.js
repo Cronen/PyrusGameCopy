@@ -1,10 +1,11 @@
-// Game rules for Phase 1 (one player). The rules are described in DECISIONS.md.
+// Game rules (one player for now). The rules are described in DECISIONS.md.
 // These functions change the game state object they are given; the UI only calls them.
 
 import { cities, routes } from '../data/cities.js'
+import { createQuizRound } from './quiz.js'
 
 // Placeholder values. The real numbers are decided in Phase 6.
-export const STARTING_MONEY = 1000
+export const STARTING_MONEY = 300
 export const TRAVEL_PRICE = 100
 
 export function getCity(id) {
@@ -33,6 +34,8 @@ export function newGame() {
     turn: 1,
     destinationId: destination.id,
     won: false,
+    quiz: null, // the quiz round in progress, if any
+    usedQuestions: [], // question texts already asked in this game
     message: `Du starter i ${start.name}. Find din skat og bring den til ${destination.name}.`,
     player: {
       cityId: start.id,
@@ -53,7 +56,7 @@ function endTurn(game, message) {
 export function travel(game, cityId) {
   const player = game.player
   const isConnected = getConnections(player.cityId).some((c) => c.id === cityId)
-  if (game.won || !isConnected) return
+  if (game.won || game.quiz || !isConnected) return
 
   // Not being able to afford a trip is not an action, so the turn doesn't end.
   if (player.money < TRAVEL_PRICE) {
@@ -77,7 +80,7 @@ export function travel(game, cityId) {
 
 export function searchForTreasure(game) {
   const player = game.player
-  if (game.won || player.hasTreasure) return
+  if (game.won || game.quiz || player.hasTreasure) return
 
   const city = getCity(player.cityId)
   if (player.cityId === player.treasureCityId) {
@@ -87,4 +90,17 @@ export function searchForTreasure(game) {
   } else {
     endTurn(game, `Skatten er ikke i ${city.name}.`)
   }
+}
+
+// "Earn money": starts a quiz round. The turn ends when the round is closed with finishQuiz.
+export function startQuiz(game) {
+  if (game.won || game.quiz) return
+  game.quiz = createQuizRound(game.usedQuestions)
+}
+
+export function finishQuiz(game) {
+  const quiz = game.quiz
+  if (!quiz || !quiz.over) return
+  game.quiz = null
+  endTurn(game, `Du tjente ${quiz.earned} kr. i quizzen.`)
 }
