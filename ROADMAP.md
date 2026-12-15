@@ -50,7 +50,8 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 **Goal:** The full hint system.
 
 - [x] Hints about facts for each city (written by hand in the data)
-- [x] Starting hint: the direction from the start city to the treasure, worked out from the map
+- [x] Starting hint: a random fact about the treasure city
+- [x] Rework: 4–7 facts per city, at most 3 bought hints, no direction hint
 - [x] A "buy hint" action (placeholder price)
 - [x] A view where the player can read all their hints
 

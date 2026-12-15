@@ -15,6 +15,7 @@ import {
   travel,
   searchForTreasure,
   buyHint,
+  hintsLeftToBuy,
   startQuiz,
   finishQuiz,
   TRAVEL_PRICE,
@@ -46,7 +47,7 @@ export function takeComputerTurn(game) {
   const player = currentPlayer(game)
   if (!player.isComputer || game.winner) return
   const memory = getMemory(player)
-  const hintsLeft = player.unboughtFacts.length > 0
+  const hintsLeft = hintsLeftToBuy(player) > 0
 
   // With the treasure: head for the destination.
   if (player.hasTreasure) {

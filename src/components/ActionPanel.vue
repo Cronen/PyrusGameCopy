@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { canBuyHint, TRAVEL_PRICE, HINT_PRICE } from '../game/game.js'
+import { canBuyHint, hintsLeftToBuy, TRAVEL_PRICE, HINT_PRICE } from '../game/game.js'
 import { getConnections } from '../game/map.js'
 
 const props = defineProps({ game: Object, player: Object })
@@ -27,10 +27,10 @@ const connections = computed(() => getConnections(props.player.cityId))
     <h3>Tjen penge</h3>
     <button @click="$emit('quiz')">Start quiz</button>
 
-    <h3>Køb en ledetråd ({{ HINT_PRICE }} kr.)</h3>
+    <h3>Køb en ledetråd ({{ HINT_PRICE }} kr.) · {{ hintsLeftToBuy(player) }} tilbage</h3>
     <button :disabled="!canBuyHint(game)" @click="$emit('hint')">Køb ledetråd</button>
-    <p v-if="!player.hasTreasure && player.unboughtFacts.length === 0" class="note">
-      Der er ikke flere ledetråde at købe.
+    <p v-if="!player.hasTreasure && hintsLeftToBuy(player) === 0" class="note">
+      Du har købt alle de ledetråde, du må.
     </p>
 
     <h3>Led efter skatten</h3>

@@ -5,13 +5,15 @@
 import { cities } from '../data/cities.js'
 import { getCity, getConnections } from './map.js'
 import { createQuizRound } from './quiz.js'
-import { directionHint } from './hints.js'
 import { pickRandom, shuffle } from './random.js'
 
 // Placeholder values. The real numbers are decided in Phase 6.
 export const STARTING_MONEY = 300
 export const TRAVEL_PRICE = 100
 export const HINT_PRICE = 100
+
+// Each player starts with one hint and can buy at most this many more.
+export const MAX_BOUGHT_HINTS = 3
 
 export const COMPUTER_NAME = 'Computeren'
 
@@ -26,6 +28,8 @@ export function newGame(humanNames) {
   const names = [...humanNames, COMPUTER_NAME]
   const players = names.map((name, index) => {
     const treasureCity = treasureCities[index]
+    // The city's facts in random order: the first is the starting hint, the rest can be bought.
+    const [startingHint, ...unboughtFacts] = shuffle(treasureCity.facts)
     return {
       name,
       isComputer: index === names.length - 1, // the computer is always last
@@ -33,10 +37,8 @@ export function newGame(humanNames) {
       money: STARTING_MONEY,
       treasureCityId: treasureCity.id,
       hasTreasure: false,
-      // The starting hint is the direction from the start city to the treasure.
-      hints: [directionHint(start, treasureCity)],
-      // Facts about the treasure city not bought yet, in random order.
-      unboughtFacts: shuffle(treasureCity.facts),
+      hints: [startingHint],
+      unboughtFacts,
     }
   })
 
@@ -106,10 +108,16 @@ export function searchForTreasure(game) {
   }
 }
 
+// How many more hints the player may still buy.
+export function hintsLeftToBuy(player) {
+  const bought = player.hints.length - 1 // the first hint was the starting hint
+  return Math.min(MAX_BOUGHT_HINTS - bought, player.unboughtFacts.length)
+}
+
 // Whether the current player can buy a hint at all (not counting money).
 export function canBuyHint(game) {
   const player = currentPlayer(game)
-  return !game.winner && !game.quiz && !player.hasTreasure && player.unboughtFacts.length > 0
+  return !game.winner && !game.quiz && !player.hasTreasure && hintsLeftToBuy(player) > 0
 }
 
 export function buyHint(game) {

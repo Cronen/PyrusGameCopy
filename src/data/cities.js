@@ -1,6 +1,6 @@
 // Test map. It is replaced by the real ~30-city map in Phase 5.
-// lat/lon are the city's coordinates, used for direction hints.
-// facts are the hints a player can buy about the city. They must not name the city.
+// lat/lon are the city's coordinates (for the map in Phase 5).
+// facts are the city's hints: 4–7 per city. They must not name the city.
 
 export const cities = [
   {
@@ -13,6 +13,9 @@ export const cities = [
       'Byen har en forlystelseshave, der åbnede i 1843.',
       'Kongefamilien bor på et slot med fire ens palæer i denne by.',
       'Det er Danmarks største by.',
+      'Byen har over en million indbyggere, når forstæderne regnes med.',
+      'Byen ligger ud til Øresund.',
+      'Byen har Danmarks største lufthavn.',
     ],
   },
   {
@@ -25,6 +28,8 @@ export const cities = [
       'Byen holder hvert år en af Nordeuropas største musikfestivaler.',
       'I byen kan du se fem vikingeskibe, der blev hævet op fra fjorden.',
       'Byen ligger for enden af en fjord.',
+      'Byen har omkring 50.000 indbyggere.',
+      'Byen ligger på Sjælland.',
     ],
   },
   {
@@ -37,6 +42,8 @@ export const cities = [
       'Det er Danmarks tredjestørste by.',
       'Byen ligger på øen mellem Sjælland og Jylland.',
       'Byen har sit navn efter en nordisk gud.',
+      'Byen har mellem 150.000 og 200.000 indbyggere.',
+      'Byen ligger ikke ud til havet, men en kanal forbinder den med en fjord.',
     ],
   },
   {
@@ -49,6 +56,9 @@ export const cities = [
       'Det er Danmarks næststørste by.',
       'I byen ligger frilandsmuseet Den Gamle By.',
       'Byen var europæisk kulturhovedstad i 2017.',
+      'Byen har over 250.000 indbyggere.',
+      'Byen ligger ud til en bugt i Kattegat.',
+      'Byen ligger i Østjylland.',
     ],
   },
   {
@@ -61,6 +71,8 @@ export const cities = [
       'Byen er kendt for sin akvavit.',
       'Byen har en kendt gade fyldt med barer, som er opkaldt efter en jomfru.',
       'Det er den største by i den nordlige del af Jylland.',
+      'Byen har over 100.000 indbyggere.',
+      'På den anden side af fjorden ligger Nørresundby.',
     ],
   },
   {
@@ -73,6 +85,9 @@ export const cities = [
       'Byen er centrum for Danmarks olie- og gasindustri i Nordsøen.',
       'Fra byen kan man tage færgen til Fanø.',
       'Byen blev grundlagt i 1868 som havneby.',
+      'Byen har mellem 50.000 og 100.000 indbyggere.',
+      'Byen ligger ud til Vadehavet.',
+      'Byen ligger i Sydvestjylland.',
     ],
   },
 ]

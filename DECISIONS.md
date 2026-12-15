@@ -14,7 +14,7 @@ When a rule changes, update it here so this file always shows the current agreem
 - At the start of the game a **destination city** is picked. It is the same for all players, and everyone can see it from the start.
 - Each player gets their own **treasure city**, and no two players have the same treasure city.
 - A treasure city is never the starting city or the destination city.
-- Each player starts with one hint: the direction to their treasure city (see Hints).
+- Each player starts with one hint: a random fact about their treasure city (see Hints).
 
 ## Turns
 - Players take turns: the human players in the order they were entered, then the computer last.
@@ -52,9 +52,13 @@ When a rule changes, update it here so this file always shows the current agreem
 - The price of a trip depends on its **distance** and its **transport type** (e.g. train, ferry, bridge).
 
 ## Hints
-- The **starting hint** gives the direction (one of 8 compass directions) from the start city to the treasure, e.g. "Skatten ligger nordvest for København".
-- Every **bought hint** is a fact about the treasure city, given in random order. Facts never name the city.
-- Each fact can only be bought once. When all of them are bought, no more hints can be bought.
+- All hints are **facts about the treasure city**. They never name the city. They can be things like:
+  - well-known sights or history (e.g. "H.C. Andersen blev født i denne by")
+  - population (e.g. "Byen har over 100.000 indbyggere")
+  - geography (e.g. "Byen ligger ud til Øresund")
+- Each city has **4 to 7** hints.
+- Each player starts with **1 random hint** from their treasure city.
+- A player can buy **at most 3 more** hints, each a random one they don't have yet.
 - Hints can't be bought once the player has found their treasure.
 - Buying a hint uses up the turn. Not being able to afford one doesn't.
 
