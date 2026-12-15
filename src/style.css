@@ -58,3 +58,8 @@ button:disabled {
   background: #aaa;
   cursor: default;
 }
+
+.note {
+  color: #666;
+  font-size: 0.9rem;
+}

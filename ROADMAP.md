@@ -49,10 +49,10 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 ## Phase 3 – Hints
 **Goal:** The full hint system.
 
-- [ ] Hints about facts for each city (written by hand in the data)
-- [ ] Location hints worked out from the map (region, direction, distance)
-- [ ] A "buy hint" action (placeholder price)
-- [ ] A view where the player can read all their hints
+- [x] Hints about facts for each city (written by hand in the data)
+- [x] Starting hint: the direction from the start city to the treasure, worked out from the map
+- [x] A "buy hint" action (placeholder price)
+- [x] A view where the player can read all their hints
 
 **Done when:** You can find the treasure by working through the hints.
 

@@ -1,6 +1,7 @@
 // Quiz rules (the "earn money" action). The rules are described in DECISIONS.md.
 
 import { questions } from '../data/questions.js'
+import { shuffle } from './random.js'
 
 // The order of a quiz round: 3 easy, 3 medium, 3 hard and 1 very hard.
 const ROUND = [
@@ -16,15 +17,6 @@ export const QUESTION_REWARD = 50
 export const ALL_CORRECT_BONUS = 100
 
 export const LEVEL_NAMES = { easy: 'Let', medium: 'Mellem', hard: 'Svær', veryHard: 'Meget svær' }
-
-function shuffle(list) {
-  const copy = [...list]
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[copy[i], copy[j]] = [copy[j], copy[i]]
-  }
-  return copy
-}
 
 // Picks questions the player hasn't seen yet. When a level runs out, its questions can be used again.
 // `used` is the list of question texts already asked in this game.

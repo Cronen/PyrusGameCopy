@@ -3,10 +3,13 @@
 
 import { cities, routes } from '../data/cities.js'
 import { createQuizRound } from './quiz.js'
+import { directionHint } from './hints.js'
+import { pickRandom, shuffle } from './random.js'
 
 // Placeholder values. The real numbers are decided in Phase 6.
 export const STARTING_MONEY = 300
 export const TRAVEL_PRICE = 100
+export const HINT_PRICE = 100
 
 export function getCity(id) {
   return cities.find((city) => city.id === id)
@@ -17,10 +20,6 @@ export function getConnections(cityId) {
   return routes
     .filter((route) => route.includes(cityId))
     .map((route) => getCity(route[0] === cityId ? route[1] : route[0]))
-}
-
-function pickRandom(list) {
-  return list[Math.floor(Math.random() * list.length)]
 }
 
 export function newGame() {
@@ -42,7 +41,10 @@ export function newGame() {
       money: STARTING_MONEY,
       treasureCityId: treasureCity.id,
       hasTreasure: false,
-      hints: [treasureCity.facts[0]],
+      // The starting hint is the direction from the start city to the treasure.
+      hints: [directionHint(start, treasureCity)],
+      // Facts about the treasure city not bought yet, in random order.
+      unboughtFacts: shuffle(treasureCity.facts),
     },
   }
 }
@@ -90,6 +92,27 @@ export function searchForTreasure(game) {
   } else {
     endTurn(game, `Skatten er ikke i ${city.name}.`)
   }
+}
+
+// Whether the player can buy a hint at all (not counting money).
+export function canBuyHint(game) {
+  const player = game.player
+  return !game.won && !game.quiz && !player.hasTreasure && player.unboughtFacts.length > 0
+}
+
+export function buyHint(game) {
+  const player = game.player
+  if (!canBuyHint(game)) return
+
+  // Like travel: not being able to afford it doesn't use up the turn.
+  if (player.money < HINT_PRICE) {
+    game.message = 'Du har ikke råd til en ledetråd.'
+    return
+  }
+
+  player.money -= HINT_PRICE
+  player.hints.push(player.unboughtFacts.pop())
+  endTurn(game, 'Du købte en ny ledetråd.')
 }
 
 // "Earn money": starts a quiz round. The turn ends when the round is closed with finishQuiz.

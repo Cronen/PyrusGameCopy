@@ -1,6 +1,6 @@
 <script setup>
 import { reactive } from 'vue'
-import { newGame, travel, searchForTreasure, startQuiz, finishQuiz } from './game/game.js'
+import { newGame, travel, searchForTreasure, startQuiz, finishQuiz, buyHint } from './game/game.js'
 import QuizPanel from './components/QuizPanel.vue'
 import PlayerStatus from './components/PlayerStatus.vue'
 import ActionPanel from './components/ActionPanel.vue'
@@ -38,6 +38,7 @@ function restart() {
         @travel="(cityId) => travel(game, cityId)"
         @search="searchForTreasure(game)"
         @quiz="startQuiz(game)"
+        @hint="buyHint(game)"
       />
       <HintList :hints="game.player.hints" />
     </template>
