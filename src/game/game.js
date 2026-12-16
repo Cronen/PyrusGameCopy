@@ -38,7 +38,7 @@ export function newGame(humanNames) {
       money: STARTING_MONEY,
       treasureCityId: treasureCity.id,
       hasTreasure: false,
-      trip: null, // { toCityId, type, turnsLeft } while on a trip that takes several turns
+      trip: null, // { toCityId, type, turns, turnsLeft } while on a trip that takes several turns
       hints: [startingHint],
       unboughtFacts,
     }
@@ -97,7 +97,7 @@ export function travel(game, route) {
     return
   }
 
-  player.trip = { toCityId: option.to.id, type: option.route.type, turnsLeft: option.turns - 1 }
+  player.trip = { toCityId: option.to.id, type: option.route.type, turns: option.turns, turnsLeft: option.turns - 1 }
   endTurn(game, `${player.name} tog ${transport} mod ${option.to.name}. Rejsen tager ${turnsText(option.turns)}.`)
 }
 

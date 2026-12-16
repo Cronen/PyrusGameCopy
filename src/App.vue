@@ -36,6 +36,8 @@ const player = computed(() => game.value && currentPlayer(game.value))
 const isTravelling = computed(() => game.value && !game.value.winner && !!player.value.trip)
 const isComputerTurn = computed(() => game.value && !game.value.winner && player.value.isComputer)
 const isAutomaticTurn = computed(() => isTravelling.value || isComputerTurn.value)
+// The map shows a turn being played or its result (not the player choosing where to go).
+const isWatching = computed(() => isAutomaticTurn.value || isShowingResult.value)
 
 // Changes every time a new turn starts.
 const turnKey = computed(() => game.value && `${game.value.round}-${game.value.currentPlayerIndex}`)
@@ -53,32 +55,50 @@ function backToSetup() {
   game.value = null
 }
 
+// The player's own trip: the map stays open for a moment so they can see their figure walk.
 function travelBy(route) {
-  isMapOpen.value = false
+  const traveller = player.value
+  const turnBefore = turnKey.value
   travel(game.value, route)
+  if (turnKey.value === turnBefore && !game.value.winner) return // the trip couldn't be taken
+
+  isMapOpen.value = false
+  automaticTurnPlayer.value = traveller
+  showResult()
 }
 
 // At the start of every turn the map is closed. An automatic turn is shown on the map for a moment,
 // then played (a travelling player continues their trip; the computer takes its turn),
-// and its result stays on the map for a moment before the next player's screen appears.
+// and its result stays on the map for a moment. Only then does the next turn start to be shown,
+// so two automatic turns in a row are shown one after the other.
 watch(turnKey, () => {
   isMapOpen.value = false
-  if (!isAutomaticTurn.value) return
+  if (isAutomaticTurn.value && !isShowingResult.value) showAutomaticTurn()
+})
 
+function showAutomaticTurn() {
   automaticTurnPlayer.value = player.value
+  // A travelling player gets a title while waiting; the computer gets none, only the result of its turn.
   automaticTurnTitle.value = isTravelling.value
     ? `${player.value.name} er på vej til ${getCity(player.value.trip.toCityId).name}`
-    : `${player.value.name} tænker...`
+    : ''
 
   turnTimer = setTimeout(() => {
     if (isTravelling.value) continueTrip(game.value)
     else takeComputerTurn(game.value)
 
-    isShowingResult.value = true
-    clearTimeout(resultTimer)
-    resultTimer = setTimeout(() => (isShowingResult.value = false), AUTOMATIC_TURN_DELAY)
+    showResult()
   }, AUTOMATIC_TURN_DELAY)
-})
+}
+
+// The result of a turn stays on the map for a moment; then the next automatic turn (if any) is shown.
+function showResult() {
+  isShowingResult.value = true
+  resultTimer = setTimeout(() => {
+    isShowingResult.value = false
+    if (isAutomaticTurn.value) showAutomaticTurn()
+  }, AUTOMATIC_TURN_DELAY)
+}
 </script>
 
 <template>
@@ -91,7 +111,8 @@ watch(turnKey, () => {
 
   <IntroCutscene v-else-if="isIntroPlaying" :game="game" @done="isIntroPlaying = false" />
 
-  <div v-else-if="game.winner" class="full-screen centered festive-background">
+  <!-- The winner is shown once the winning trip's walk and result have been shown -->
+  <div v-else-if="game.winner && !isShowingResult" class="full-screen centered festive-background">
     <div class="card festive-card">
       <h1>{{ game.winner.name }} har vundet!</h1>
       <p>{{ game.message }}</p>
@@ -103,21 +124,18 @@ watch(turnKey, () => {
     <QuizPanel class="quiz festive-card" :quiz="game.quiz" :player="player" @finish="finishQuiz(game)" />
   </div>
 
+  <!-- One map for watching turns and for travelling, so it stays open (and the figure can walk) after "Rejs" -->
   <TravelMap
-    v-else-if="isAutomaticTurn || isShowingResult"
+    v-else-if="isWatching || isMapOpen"
     :game="game"
-    mode="watch"
-    :title="automaticTurnTitle"
-    :message="game.message"
-    :focus-city-id="automaticTurnPlayer?.cityId"
-  />
-
-  <TravelMap
-    v-else-if="isMapOpen"
-    :game="game"
-    mode="travel"
-    :title="`Rejs fra ${getCity(player.cityId).name}`"
-    message="Klik på en af de fremhævede byer for at se pris og rejsetid."
+    :mode="isWatching ? 'watch' : 'travel'"
+    :title="isWatching ? (isShowingResult ? '' : automaticTurnTitle) : `Rejs fra ${getCity(player.cityId).name}`"
+    :message="
+      isWatching
+        ? isShowingResult ? game.message : ''
+        : 'Klik på en af de fremhævede byer for at se pris og rejsetid.'
+    "
+    :focus-player="isWatching ? automaticTurnPlayer : null"
     @travel="travelBy"
     @back="isMapOpen = false"
   />

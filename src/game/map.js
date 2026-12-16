@@ -58,3 +58,29 @@ export function getRoutePoints(route) {
   const via = (route.via ?? []).map(([lat, lon]) => ({ lat, lon }))
   return [getCity(route.from), ...via, getCity(route.to)].map(getMapPosition)
 }
+
+// The route between two cities (each pair of cities has at most one route).
+export function getRouteBetween(aId, bId) {
+  return routes.find((r) => (r.from === aId && r.to === bId) || (r.from === bId && r.to === aId))
+}
+
+// The points of the line between two cities on the map, in the direction of travel.
+export function getPathPoints(fromId, toId) {
+  const route = getRouteBetween(fromId, toId)
+  const points = getRoutePoints(route)
+  return route.from === fromId ? points : points.reverse()
+}
+
+// The point a fraction t (0 to 1) of the way along a line of points, measured by length.
+export function getPointAlong(points, t) {
+  const lengths = points.slice(1).map((p, i) => Math.hypot(p.x - points[i].x, p.y - points[i].y))
+  let left = lengths.reduce((a, b) => a + b, 0) * Math.min(1, Math.max(0, t))
+  for (let i = 0; i < lengths.length; i++) {
+    if (left <= lengths[i]) {
+      const k = lengths[i] === 0 ? 0 : left / lengths[i]
+      return { x: points[i].x + (points[i + 1].x - points[i].x) * k, y: points[i].y + (points[i + 1].y - points[i].y) * k }
+    }
+    left -= lengths[i]
+  }
+  return points[points.length - 1]
+}

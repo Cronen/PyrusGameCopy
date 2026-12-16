@@ -34,7 +34,8 @@ When a rule changes, update it here so this file always shows the current agreem
 - **Map:** the destination city is marked with a red ring and a flag. The map can be zoomed (mouse wheel or + / − buttons) and moved by dragging; "Hele kortet" shows the whole map again.
 - **City names are hidden on the map.** Hovering the mouse over a city shows its name in a small label (and whether it is the player's city or the destination).
 - **Travel map:** opened with "Rejs". Routes from the player's city are highlighted, and the cities they lead to get a pulsing ring. Only those cities can be clicked: that opens a popup with the city's name and the route (transport, turns and price); clicking "Rejs" travels. Other cities can't be clicked. "Tilbage" closes the map without using the turn.
-- **Automatic turns** (the computer's, or a travelling player's) are shown on the map, zoomed in (instantly) on that player, with a card at the bottom middle saying what happened.
+- **Automatic turns** (the computer's, or a travelling player's) are shown on the map, zoomed in (instantly) on that player, with a card at the bottom middle saying what happened. The computer gets no text while it decides, only the result. Automatic turns are shown one after the other.
+- **Moving on the map:** a player on a trip stands part of the way along the route line: a trip of N turns moves them 1/N of the line each turn (so a 1-turn trip crosses the whole line). Whenever a player moves (their own trip or an automatic turn), the stick figure walks along the line. After a player's own trip the map stays open for a moment with the result, so they can see the walk. A winning trip's walk and result are also shown before the winner screen. Stick figures are centred on their city or on the route line.
 - **Quiz** takes over the whole screen.
 - On the map, train and bus lines follow the real tracks and roads (approximately), ferry lines are wavy and stay at sea, and plane lines are straight.
 

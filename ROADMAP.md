@@ -97,6 +97,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] Welcome popup on each player's first turn with their first hint
 - [x] Destination city marked on the map
 - [x] Map texture: land with a fine grain, coast shadow, light-blue shallow water and a blue sea gradient (SVG filters, no image files)
+- [x] Stick figures walk along the route line (own trips and automatic turns); on a trip they stand part of the way along it
 - [x] Christmas look: red, green, gold and cream colours, festive heading font, gold-framed cards (no snow)
 - [ ] City pictures for all 30 cities
 

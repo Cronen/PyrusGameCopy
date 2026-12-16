@@ -1,8 +1,8 @@
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import mapUrl from '../assets/dk_map.svg'
 import { cities, routes } from '../data/cities.js'
-import { getCity, getMapPosition, MAP_WIDTH, MAP_HEIGHT } from '../game/map.js'
+import { getCity, getMapPosition, getPathPoints, getPointAlong, MAP_WIDTH, MAP_HEIGHT } from '../game/map.js'
 import { getTravelOptions, turnsText } from '../game/travel.js'
 import { currentPlayer } from '../game/game.js'
 import { getRoutePath } from './routeLines.js'
@@ -13,13 +13,14 @@ import { usePanZoom } from './usePanZoom.js'
 // the cities they lead to can be clicked: that opens a popup with the price, time and a button to travel.
 // mode 'watch': just shows the map and the players, e.g. during the computer's turn. The title and message
 // are then shown in a card at the bottom of the screen.
-// focusCityId: if set, the map zooms in on this city, and follows it when it changes.
+// focusPlayer: if set, the map zooms in on this player (on a trip: on the whole route).
+// When a player moves, their stick figure walks along the route line (see "Moving players" below).
 const props = defineProps({
   game: Object,
   mode: { type: String, default: 'watch' },
   title: String,
   message: String,
-  focusCityId: String,
+  focusPlayer: Object,
 })
 defineEmits(['travel', 'back'])
 
@@ -43,12 +44,33 @@ function showCity(cityId, zoomLevel = 3) {
 }
 defineExpose({ showCity })
 
-onMounted(() => {
-  if (props.focusCityId) showCity(props.focusCityId)
-})
+// Zooms in so that the whole line between two cities is in view (but no closer than a city zoom).
+function showPath(points) {
+  const xs = points.map((p) => p.x)
+  const ys = points.map((p) => p.y)
+  const w = Math.max(...xs) - Math.min(...xs)
+  const h = Math.max(...ys) - Math.min(...ys)
+  const zoomLevel = Math.min(3, (0.6 * MAP_WIDTH) / w, (0.6 * MAP_HEIGHT) / h)
+  jumpTo((Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2, zoomLevel)
+}
+
+function showPlayer(p) {
+  if (p.trip) showPath(getPathPoints(p.cityId, p.trip.toCityId))
+  else showCity(p.cityId)
+}
+onMounted(() => props.focusPlayer && showPlayer(props.focusPlayer))
 watch(
-  () => props.focusCityId,
-  (cityId) => cityId && showCity(cityId),
+  () => props.focusPlayer,
+  (p) => {
+    // Not while this player's figure is walking: the walk already shows its route.
+    if (p && !moves[props.game.players.indexOf(p)]) showPlayer(p)
+  },
+)
+
+// When the map switches from choosing a trip to watching it, close the city popup.
+watch(
+  () => props.mode,
+  () => (selectedCityId.value = null),
 )
 
 // City dots and player markers keep the same size on screen at every zoom level.
@@ -112,19 +134,82 @@ function select(cityId) {
   if (reachable.value.has(cityId)) selectedCityId.value = cityId
 }
 
-// Player markers sit in a small row below their city, so several players in one city don't overlap.
-// dx/dy are the marker's place relative to the city, in screen pixels.
+// Moving players.
+// Where a player is: in a city ({ at }), or part of the way along a trip ({ from, to, progress }).
+// A trip that takes 3 turns is 1/3 done after the turn it starts, 2/3 after the next, and so on.
+function placeOf(p) {
+  if (!p.trip) return { at: p.cityId }
+  return { from: p.cityId, to: p.trip.toCityId, progress: (p.trip.turns - p.trip.turnsLeft) / p.trip.turns }
+}
+
+// When a player's place changes, their figure walks along the route from the old place to the new one.
+// moves[index] = { points, start, end, startTime }: the route line and the part of it (0 to 1) to walk.
+const MOVE_DURATION = 1200 // milliseconds
+const moves = reactive({})
+const now = ref(performance.now())
+let frame = null
+
+function tick(time) {
+  now.value = time
+  for (const index of Object.keys(moves)) {
+    if (time - moves[index].startTime >= MOVE_DURATION) delete moves[index]
+  }
+  frame = Object.keys(moves).length > 0 ? requestAnimationFrame(tick) : null
+}
+onBeforeUnmount(() => cancelAnimationFrame(frame))
+
+// The walk between two places, or null if the player didn't move along a route.
+function walkBetween(before, after) {
+  if (before.at && after.at && before.at !== after.at) return { from: before.at, to: after.at, start: 0, end: 1 }
+  if (before.at && after.from) return { from: after.from, to: after.to, start: 0, end: after.progress }
+  if (before.from && after.from && before.progress !== after.progress) {
+    return { from: after.from, to: after.to, start: before.progress, end: after.progress }
+  }
+  if (before.from && after.at === before.to) return { from: before.from, to: before.to, start: before.progress, end: 1 }
+  return null
+}
+
+watch(
+  () => props.game.players.map(placeOf),
+  (after, before) => {
+    after.forEach((place, index) => {
+      const walk = before[index] && walkBetween(before[index], place)
+      if (!walk) return
+      const points = getPathPoints(walk.from, walk.to)
+      moves[index] = { points, start: walk.start, end: walk.end, startTime: performance.now() }
+      showPath(points)
+      if (!frame) frame = requestAnimationFrame(tick)
+    })
+  },
+)
+
+// Where a player's figure is on the map right now.
+function positionOf(p, index) {
+  const move = moves[index]
+  if (move) {
+    const t = Math.min(1, (now.value - move.startTime) / MOVE_DURATION)
+    const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2 // ease in and out
+    return getPointAlong(move.points, move.start + (move.end - move.start) * eased)
+  }
+  const place = placeOf(p)
+  if (place.at) return getMapPosition(getCity(place.at))
+  return getPointAlong(getPathPoints(place.from, place.to), place.progress)
+}
+
+// Player markers are centred on their place (the city or the point on the route line), in a small row
+// so several players in one place don't overlap. dx/dy are the figure's offset from that point, in screen pixels.
 const playerMarkers = computed(() =>
   props.game.players.map((p, index) => {
-    const position = getMapPosition(getCity(p.cityId))
-    const sameCity = props.game.players.filter((other) => other.cityId === p.cityId)
-    const slot = sameCity.indexOf(p) - (sameCity.length - 1) / 2
+    const position = positionOf(p, index)
+    const placeKey = (other) => JSON.stringify(placeOf(other))
+    const samePlace = props.game.players.filter((other) => placeKey(other) === placeKey(p))
+    const slot = samePlace.indexOf(p) - (samePlace.length - 1) / 2
     return {
       player: p,
       x: position.x,
       y: position.y,
       dx: slot * 32,
-      dy: 12,
+      dy: -20, // the figure is about 40 px tall, so this puts its middle on the point
       colour: PLAYER_COLOURS[index],
       initial: p.name.charAt(0).toUpperCase(),
       isCurrent: p === player.value,
@@ -236,7 +321,7 @@ const playerMarkers = computed(() =>
         :class="['player', { current: marker.isCurrent }]"
         :transform="placeAt(marker.x, marker.y)"
       >
-        <!-- A stick figure in the player's colour, with their initial below it -->
+        <!-- A stick figure in the player's colour, with their initial above its head -->
         <g :transform="`translate(${marker.dx} ${marker.dy}) scale(1.25)`" pointer-events="none">
           <g class="outline">
             <circle cy="6" r="5" />
@@ -246,7 +331,7 @@ const playerMarkers = computed(() =>
             <circle cy="6" r="5" />
             <path :d="STICK_FIGURE" />
           </g>
-          <text y="43" text-anchor="middle" :style="{ fill: marker.colour }">{{ marker.initial }}</text>
+          <text y="-3" text-anchor="middle" :style="{ fill: marker.colour }">{{ marker.initial }}</text>
         </g>
       </g>
     </svg>
@@ -447,6 +532,12 @@ svg.dragging {
 .recap p {
   margin: 0 0 0.5rem;
   font-size: 1.15rem;
+}
+/* A recap with only a message (no title): the message is the headline */
+.recap p:first-child {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--green);
 }
 
 /* The name label shown above the city under the mouse */
