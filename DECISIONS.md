@@ -31,8 +31,8 @@ When a rule changes, update it here so this file always shows the current agreem
 - **Welcome popup:** on each human player's first turn, a popup shows the player's first hint.
 - **City screen:** each human turn starts with a big banner showing the city the player is in, with a picture of the city, and the action buttons. Hints and the player overview open from small buttons.
 - **Map:** the destination city is marked with a red ring and a flag. The map can be zoomed (mouse wheel or + / − buttons) and moved by dragging; "Hele kortet" shows the whole map again.
-- **City names are hidden on the map.** Clicking a city opens a popup next to it with its name (and whether it is the player's city or the destination).
-- **Travel map:** opened with "Rejs". Routes from the player's city are highlighted, and the cities they lead to get a pulsing ring. For those cities, the popup also shows the route with transport, turns and price; clicking "Rejs" travels. "Tilbage" closes the map without using the turn.
+- **City names are hidden on the map.** Hovering the mouse over a city shows its name in a small label (and whether it is the player's city or the destination).
+- **Travel map:** opened with "Rejs". Routes from the player's city are highlighted, and the cities they lead to get a pulsing ring. Only those cities can be clicked: that opens a popup with the city's name and the route (transport, turns and price); clicking "Rejs" travels. Other cities can't be clicked. "Tilbage" closes the map without using the turn.
 - **Automatic turns** (the computer's, or a travelling player's) are shown on the map, with a message saying what happened.
 - **Quiz** takes over the whole screen.
 - On the map, train and bus lines follow the real tracks and roads (approximately), ferry lines are wavy and stay at sea, and plane lines are straight.
@@ -65,8 +65,9 @@ When a rule changes, update it here so this file always shows the current agreem
 - Two cities are connected by **one route only**: the fastest way between them. If train and bus would be equally fast, the cheaper bus is used. (Train is faster but more expensive; bus is slower but cheaper.)
 - **Plane** always takes **1 turn** but is expensive. Flights use real airports and real routes (all to and from København).
 - Every trip takes a number of **turns**. Longer trips take more turns.
-  - Each route can have its turn count set by hand (for balance). If it isn't set, it is worked out from the distance and transport type.
-- The **price** of a trip depends on its distance and transport type (plane has a fixed price).
+  - Each route can have its turn count set by hand (for balance). If it isn't set, it is worked out from the route's length and transport type.
+- The **price** of a trip depends on the route's length and transport type (plane has a fixed price).
+- A route's **length** is measured along the line drawn on the map (through its via points), not as a straight line between the cities.
 - Travelling uses up the turn. On a trip that takes more than 1 turn, the player's next turns are **skipped** until they arrive, with a short message like "Anna er på vej til Odense".
 - A player who can't afford a trip can't take it; this doesn't use up the turn.
 
@@ -108,6 +109,8 @@ When a rule changes, update it here so this file always shows the current agreem
 - How much a correct quiz answer pays, and the size of the all-correct bonus
 - Hint price
 - Travel numbers: km per turn and price per km for each transport type, and the plane price
+  - Travel times should be longer overall; the exact turn counts will be found by test-playing after more cities are added.
+  - Planes stay at 1 turn. If land travel gets slower, planes are kept in check with a **higher price**, not more turns.
 - Whether some routes need their turn count set by hand (e.g. Køge–Rønne ferry is 5 turns by default)
 - How the destination city and starting city are chosen (random or fixed)
 - Computer settings: chance of being sure after each hint, chance of a wrong guess, quiz accuracy per difficulty

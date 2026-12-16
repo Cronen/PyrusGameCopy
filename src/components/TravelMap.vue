@@ -8,9 +8,9 @@ import { currentPlayer } from '../game/game.js'
 import { getRoutePath } from './routeLines.js'
 import { usePanZoom } from './usePanZoom.js'
 
-// City names are hidden: clicking a city shows its name in a popup next to it.
-// mode 'travel': the current player picks where to go. Routes from their city are highlighted, and for
-// the cities they lead to, the popup also shows the price and time, and a button to travel there.
+// City names are hidden: hovering over a city shows its name in a small label.
+// mode 'travel': the current player picks where to go. Routes from their city are highlighted, and only
+// the cities they lead to can be clicked: that opens a popup with the price, time and a button to travel.
 // mode 'watch': just shows the map and the players, e.g. during the computer's turn.
 const props = defineProps({
   game: Object,
@@ -62,7 +62,7 @@ function otherEnd(route) {
 // The cities the player can travel to from here.
 const reachable = computed(() => new Set(routes.filter(isFromHere).map(otherEnd)))
 
-// The city the player has clicked on, and the route there if they can travel to it
+// The city the player has clicked on (only cities they can travel to), and the route there
 // (each pair of cities has one route).
 const selectedCityId = ref(null)
 const selectedOption = computed(
@@ -81,6 +81,15 @@ const popup = computed(() => {
   return { city, left, top, below: top < 220 }
 })
 
+// The city under the mouse. Its name is shown in a label above it (unless its popup is already open).
+const hoveredCityId = ref(null)
+const hoverLabel = computed(() => {
+  if (!hoveredCityId.value || hoveredCityId.value === selectedCityId.value || isDragging.value) return null
+  const city = getCity(hoveredCityId.value)
+  const position = getMapPosition(city)
+  return { city, ...toScreen(position.x, position.y) }
+})
+
 // The size of a city's dot: larger for the player's city and the cities they can travel to.
 // (Set as an attribute, not in CSS: not every browser supports circle sizes in CSS.)
 function dotSize(cityId) {
@@ -89,7 +98,7 @@ function dotSize(cityId) {
 }
 
 function select(cityId) {
-  selectedCityId.value = cityId
+  if (reachable.value.has(cityId)) selectedCityId.value = cityId
 }
 
 // Player markers sit in a small row below their city, so several players in one city don't overlap.
@@ -158,6 +167,8 @@ const playerMarkers = computed(() =>
           },
         ]"
         @click.stop="select(city.id)"
+        @pointerenter="hoveredCityId = city.id"
+        @pointerleave="hoveredCityId = null"
       >
         <g :transform="placeAt(x, y)">
           <!-- The destination gets a red ring and a flag -->
@@ -165,7 +176,7 @@ const playerMarkers = computed(() =>
           <text v-if="city.id === game.destinationId" class="destination-flag" x="-8" y="-12" text-anchor="end">🏁</text>
           <!-- Cities the player can travel to get a pulsing ring -->
           <circle v-if="reachable.has(city.id)" r="15" class="reachable-ring" />
-          <!-- A larger invisible area around every city that is easy to click -->
+          <!-- A larger invisible area around every city that is easy to hover and click -->
           <circle :r="reachable.has(city.id) ? 22 : 14" class="click-area" />
           <circle :r="dotSize(city.id)" class="dot" />
         </g>
@@ -200,7 +211,14 @@ const playerMarkers = computed(() =>
       <button v-if="isTravelMode" class="secondary" @click="$emit('back')">Tilbage</button>
     </div>
 
-    <!-- Popup next to the clicked city: its name, and the route there if the player can travel to it -->
+    <!-- Label with the name of the city under the mouse -->
+    <div v-if="hoverLabel" class="hover-label" :style="{ left: `${hoverLabel.left}px`, top: `${hoverLabel.top}px` }">
+      {{ hoverLabel.city.name }}
+      <span v-if="hoverLabel.city.id === fromCityId" class="tag">· Du er her</span>
+      <span v-if="hoverLabel.city.id === game.destinationId" class="tag destination">· 🏁 Destination</span>
+    </div>
+
+    <!-- Popup next to the clicked city: its name and the route there -->
     <div
       v-if="popup"
       :class="['city-popup', { below: popup.below }]"
@@ -208,7 +226,6 @@ const playerMarkers = computed(() =>
     >
       <button class="close" title="Luk" @click="selectedCityId = null">×</button>
       <h3>{{ popup.city.name }}</h3>
-      <p v-if="popup.city.id === fromCityId" class="tag">Du er her</p>
       <p v-if="popup.city.id === game.destinationId" class="tag destination">🏁 Destination</p>
       <template v-if="selectedOption">
         <div :class="['option', selectedOption.route.type]">
@@ -282,7 +299,7 @@ svg.dragging {
   stroke: white;
   stroke-width: 2.5;
 }
-.city { cursor: pointer; }
+.city.reachable { cursor: pointer; }
 .city:hover .dot { stroke: #2b6cb0; }
 .city.current .dot { fill: #f6c700; stroke: #222; }
 
@@ -359,6 +376,22 @@ svg.dragging {
 }
 .top h2 { margin: 0 0 0.25rem; }
 .top p { margin: 0 0 0.75rem; }
+
+/* The name label shown above the city under the mouse */
+.hover-label {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 20px));
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(20, 20, 20, 0.85);
+  color: white;
+  font-weight: bold;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hover-label .tag {
+  font-weight: normal;
+}
 
 /* The popup opens from the clicked city: above it, with a small arrow pointing at the city */
 .city-popup {

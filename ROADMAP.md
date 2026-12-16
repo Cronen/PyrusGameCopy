@@ -78,7 +78,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 - [x] Decide on the list of about 30 cities and how they connect
 - [x] Give each route a transport type (train, bus, ferry, plane); one route per pair of cities (the fastest)
-- [x] Travel price based on distance and transport type
+- [x] Travel price based on route length (along the drawn line) and transport type
 - [x] Travel time: longer trips take more turns (plane always 1 turn); turns can be set per route
 - [x] Facts (hints) for all 30 cities
 - [x] An interactive map of Denmark showing cities, routes and all players
@@ -88,7 +88,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 ### UI overhaul (PC first)
 - [x] Every screen is full screen
 - [x] City screen at the start of each turn: big banner with the city name and a picture (placeholder until pictures are added), and the actions
-- [x] Travel map: city names hidden; clicking a city opens a popup from it with its name, and for highlighted cities the route (turns and price) and a Rejs button
+- [x] Travel map: city names hidden but shown on hover; only highlighted (reachable) cities can be clicked, opening a popup with the route (turns and price) and a Rejs button
 - [x] Routes follow roads and train tracks (hand-placed waypoints); ferries are wavy lines at sea; planes are straight
 - [x] Automatic turns (computer, travelling players) are shown on the map with player markers
 - [x] Quiz takes over the whole screen (styling later)
@@ -127,4 +127,4 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 ## Ideas for Later
 Ideas that aren't part of the plan yet go here.
 
--
+- Grow the map to about 100 cities (then tune travel times by test-playing)

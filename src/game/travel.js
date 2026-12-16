@@ -24,12 +24,21 @@ export function getDistance(a, b) {
   return 2 * 6371 * Math.asin(Math.sqrt(h))
 }
 
-// How many turns a route takes: set on the route itself, or worked out from the distance.
+// The length in km of a route as it is drawn on the map: from city to city through its via points.
+export function getRouteLength(route) {
+  const via = (route.via ?? []).map(([lat, lon]) => ({ lat, lon }))
+  const points = [getCity(route.from), ...via, getCity(route.to)]
+  let km = 0
+  for (let i = 1; i < points.length; i++) km += getDistance(points[i - 1], points[i])
+  return km
+}
+
+// How many turns a route takes: set on the route itself, or worked out from the route's length.
 export function getTurns(route) {
   const transport = TRANSPORT[route.type]
   if (route.turns) return route.turns
   if (transport.turns) return transport.turns
-  const km = getDistance(getCity(route.from), getCity(route.to))
+  const km = getRouteLength(route)
   return Math.max(1, Math.ceil(km / transport.kmPerTurn))
 }
 
@@ -37,7 +46,7 @@ export function getTurns(route) {
 export function getPrice(route) {
   const transport = TRANSPORT[route.type]
   if (transport.price) return transport.price
-  const km = getDistance(getCity(route.from), getCity(route.to))
+  const km = getRouteLength(route)
   return Math.max(MIN_PRICE, Math.round((km * transport.pricePerKm) / 10) * 10)
 }
 
