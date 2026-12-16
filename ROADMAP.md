@@ -109,7 +109,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 **Goal:** Make the game fun and fair.
 
 - [ ] Settle the starting money, quiz rewards, bonus, hint price and travel prices
-- [ ] Add more quiz questions
+- [~] Add more quiz questions (315 so far, mostly Denmark and school subjects)
 - [ ] Add more city facts for hints
 - [ ] Test-play and adjust
 
