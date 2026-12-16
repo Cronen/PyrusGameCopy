@@ -4,7 +4,7 @@ import { getCity } from '../game/map.js'
 import TravelMap from './TravelMap.vue'
 
 // The intro at the start of a game: the map zooms in on the start city, and after "Næste"
-// flies to the destination city. The last "Næste" emits 'done', and the first turn starts.
+// shows the destination city. The view changes at once. The last "Næste" emits 'done', and the first turn starts.
 const props = defineProps({ game: Object })
 const emit = defineEmits(['done'])
 
@@ -27,7 +27,7 @@ const steps = computed(() => [
 ])
 const current = computed(() => steps.value[step.value])
 
-onMounted(() => map.value.flyToCity(current.value.cityId))
+onMounted(() => map.value.showCity(current.value.cityId))
 
 function next() {
   if (step.value === steps.value.length - 1) {
@@ -35,7 +35,7 @@ function next() {
     return
   }
   step.value++
-  map.value.flyToCity(current.value.cityId)
+  map.value.showCity(current.value.cityId)
 }
 </script>
 
@@ -43,7 +43,7 @@ function next() {
   <div>
     <TravelMap ref="map" :game="game" mode="watch" />
 
-    <div class="caption">
+    <div class="caption festive-card">
       <h2>{{ current.title }}</h2>
       <p>{{ current.text }}</p>
       <button @click="next">{{ current.button }}</button>
@@ -58,16 +58,13 @@ function next() {
   bottom: 5rem;
   transform: translateX(-50%);
   min-width: 520px;
-  padding: 1.5rem 2rem;
-  border-radius: 12px;
-  background: white;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  padding: 1.75rem 2rem 1.5rem;
   text-align: center;
 }
 
 .caption h2 {
   margin: 0 0 0.5rem;
-  font-size: 1.8rem;
+  font-size: 2.4rem;
 }
 
 .caption p {

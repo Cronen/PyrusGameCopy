@@ -48,31 +48,13 @@ export function usePanZoom(svgRef, width, height) {
     Object.assign(view, { x: 0, y: 0, w: width })
   }
 
-  // Smoothly moves the view so that (x, y) is in the middle at the given zoom level.
-  // On a long way it zooms out a little in the middle of the move, like a flight over the map.
-  let animation = null
-  function flyTo(x, y, targetZoom, duration = 1800) {
-    cancelAnimationFrame(animation)
-    const from = { cx: view.x + view.w / 2, cy: view.y + viewHeight.value / 2, w: view.w }
-    const toW = width / targetZoom
-    const distance = Math.hypot(x - from.cx, y - from.cy)
-    const extraWidth = Math.max(0, Math.min(width, distance * 1.3) - Math.max(from.w, toW))
-    const start = performance.now()
-
-    function step(now) {
-      const t = Math.min(1, (now - start) / duration)
-      const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2 // ease in and out
-      view.w = from.w + (toW - from.w) * e + Math.sin(Math.PI * e) * extraWidth
-      const cx = from.cx + (x - from.cx) * e
-      const cy = from.cy + (y - from.cy) * e
-      view.x = cx - view.w / 2
-      view.y = cy - (view.w * height) / width / 2
-      clamp()
-      if (t < 1) animation = requestAnimationFrame(step)
-    }
-    animation = requestAnimationFrame(step)
+  // Moves the view at once so that (x, y) is in the middle at the given zoom level.
+  function jumpTo(x, y, targetZoom) {
+    view.w = width / targetZoom
+    view.x = x - view.w / 2
+    view.y = y - viewHeight.value / 2
+    clamp()
   }
-  onBeforeUnmount(() => cancelAnimationFrame(animation))
 
   function onWheel(event) {
     zoomAt(event.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP, event.clientX, event.clientY)
@@ -142,5 +124,5 @@ export function usePanZoom(svgRef, width, height) {
     return { left: offsetX + (x - view.x) * scale, top: offsetY + (y - view.y) * scale }
   }
 
-  return { flyTo, toScreen, viewBox, zoom, isDragging, zoomBy, reset, onWheel, onPointerDown, onClickCapture }
+  return { jumpTo, toScreen, viewBox, zoom, isDragging, zoomBy, reset, onWheel, onPointerDown, onClickCapture }
 }

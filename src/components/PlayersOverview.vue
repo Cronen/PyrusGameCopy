@@ -34,7 +34,7 @@ td {
 }
 
 tr.current {
-  background: #e6f0fa;
+  background: var(--gold-light);
   font-weight: bold;
 }
 </style>

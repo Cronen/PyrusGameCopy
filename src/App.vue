@@ -28,6 +28,7 @@ const isShowingResult = ref(false) // the result of an automatic turn is still o
 const isIntroPlaying = ref(false) // the intro cutscene at the start of a game
 const playersWhoSawIntro = ref([]) // the first-hint popup is shown once per player, on their first turn
 const automaticTurnTitle = ref('')
+const automaticTurnPlayer = ref(null) // the player whose automatic turn is shown; the map zooms in on them
 let turnTimer = null
 let resultTimer = null
 
@@ -64,6 +65,7 @@ watch(turnKey, () => {
   isMapOpen.value = false
   if (!isAutomaticTurn.value) return
 
+  automaticTurnPlayer.value = player.value
   automaticTurnTitle.value = isTravelling.value
     ? `${player.value.name} er på vej til ${getCity(player.value.trip.toCityId).name}`
     : `${player.value.name} tænker...`
@@ -80,8 +82,8 @@ watch(turnKey, () => {
 </script>
 
 <template>
-  <div v-if="!game" class="full-screen centered">
-    <div class="card">
+  <div v-if="!game" class="full-screen centered festive-background">
+    <div class="card festive-card">
       <h1>Skattejagten</h1>
       <SetupScreen @start="start" />
     </div>
@@ -89,16 +91,16 @@ watch(turnKey, () => {
 
   <IntroCutscene v-else-if="isIntroPlaying" :game="game" @done="isIntroPlaying = false" />
 
-  <div v-else-if="game.winner" class="full-screen centered">
-    <div class="card">
+  <div v-else-if="game.winner" class="full-screen centered festive-background">
+    <div class="card festive-card">
       <h1>{{ game.winner.name }} har vundet!</h1>
       <p>{{ game.message }}</p>
       <button @click="backToSetup">Spil igen</button>
     </div>
   </div>
 
-  <div v-else-if="game.quiz" class="full-screen centered">
-    <QuizPanel class="quiz" :quiz="game.quiz" :player="player" @finish="finishQuiz(game)" />
+  <div v-else-if="game.quiz" class="full-screen centered festive-background">
+    <QuizPanel class="quiz festive-card" :quiz="game.quiz" :player="player" @finish="finishQuiz(game)" />
   </div>
 
   <TravelMap
@@ -107,6 +109,7 @@ watch(turnKey, () => {
     mode="watch"
     :title="automaticTurnTitle"
     :message="game.message"
+    :focus-city-id="automaticTurnPlayer?.cityId"
   />
 
   <TravelMap
@@ -136,7 +139,6 @@ watch(turnKey, () => {
 .full-screen {
   position: fixed;
   inset: 0;
-  background: linear-gradient(135deg, #2c5282, #2c7a7b);
 }
 
 .centered {
@@ -147,16 +149,17 @@ watch(turnKey, () => {
 
 .card {
   min-width: 460px;
-  padding: 2rem;
-  border-radius: 12px;
-  background: #f4f1ea;
+  padding: 2rem 2.5rem;
 }
 
 .card h1 {
-  margin-top: 0;
+  margin-top: 0.5rem;
+  font-size: 3.5rem;
+  text-align: center;
 }
 
 .quiz {
   width: min(800px, 90vw);
+  padding: 2rem 2.5rem;
 }
 </style>

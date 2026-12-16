@@ -45,12 +45,14 @@ function start() {
 
 <style scoped>
 .buttons button {
-  background: #ccc;
-  color: #222;
+  min-width: 3rem;
+  background: white;
+  color: var(--green);
+  box-shadow: inset 0 0 0 1.5px var(--gold);
 }
 
 .buttons button.selected {
-  background: #2b6cb0;
+  background: var(--green);
   color: white;
 }
 
@@ -64,5 +66,11 @@ function start() {
 input {
   padding: 0.5rem;
   font-size: 1rem;
+  border: 1.5px solid var(--gold-light);
+  border-radius: 6px;
+}
+input:focus {
+  outline: none;
+  border-color: var(--gold);
 }
 </style>

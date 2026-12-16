@@ -75,16 +75,21 @@ function optionClass(option) {
   gap: 0.5rem;
 }
 
+.options button {
+  padding: 0.8rem 1rem;
+  background: var(--green);
+}
+
 .options button:disabled {
   background: #aaa;
 }
 
 .options button.correct {
-  background: #2f855a;
+  background: #2f9a5a;
 }
 
 .options button.wrong {
-  background: #c53030;
+  background: var(--red);
 }
 
 .quiz-result {

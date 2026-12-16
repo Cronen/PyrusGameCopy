@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import mapUrl from '../assets/dk_map.svg'
 import { cities, routes } from '../data/cities.js'
 import { getCity, getMapPosition, MAP_WIDTH, MAP_HEIGHT } from '../game/map.js'
@@ -11,12 +11,15 @@ import { usePanZoom } from './usePanZoom.js'
 // City names are hidden: hovering over a city shows its name in a small label.
 // mode 'travel': the current player picks where to go. Routes from their city are highlighted, and only
 // the cities they lead to can be clicked: that opens a popup with the price, time and a button to travel.
-// mode 'watch': just shows the map and the players, e.g. during the computer's turn.
+// mode 'watch': just shows the map and the players, e.g. during the computer's turn. The title and message
+// are then shown in a card at the bottom of the screen.
+// focusCityId: if set, the map zooms in on this city, and follows it when it changes.
 const props = defineProps({
   game: Object,
   mode: { type: String, default: 'watch' },
   title: String,
   message: String,
+  focusCityId: String,
 })
 defineEmits(['travel', 'back'])
 
@@ -27,18 +30,26 @@ const STICK_FIGURE = 'M0 11 V22 M-7 15 H7 M0 22 L-6 31 M0 22 L6 31'
 
 // Zoom with the mouse wheel or buttons, and drag to move the map.
 const svg = ref(null)
-const { flyTo, toScreen, viewBox, zoom, isDragging, zoomBy, reset, onWheel, onPointerDown, onClickCapture } = usePanZoom(
+const { jumpTo, toScreen, viewBox, zoom, isDragging, zoomBy, reset, onWheel, onPointerDown, onClickCapture } = usePanZoom(
   svg,
   MAP_WIDTH,
   MAP_HEIGHT,
 )
 
-// Lets other components move the view to a city, e.g. the intro cutscene.
-function flyToCity(cityId, zoomLevel = 3) {
+// Lets other components zoom in on a city, e.g. the intro cutscene. The view changes at once.
+function showCity(cityId, zoomLevel = 3) {
   const { x, y } = getMapPosition(getCity(cityId))
-  flyTo(x, y, zoomLevel)
+  jumpTo(x, y, zoomLevel)
 }
-defineExpose({ flyToCity })
+defineExpose({ showCity })
+
+onMounted(() => {
+  if (props.focusCityId) showCity(props.focusCityId)
+})
+watch(
+  () => props.focusCityId,
+  (cityId) => cityId && showCity(cityId),
+)
 
 // City dots and player markers keep the same size on screen at every zoom level.
 function placeAt(x, y) {
@@ -240,8 +251,11 @@ const playerMarkers = computed(() =>
       </g>
     </svg>
 
-    <!-- Top: what is happening -->
-    <div v-if="title || message || isTravelMode" class="overlay top">
+    <!-- What is happening: at the top left while travelling, in a card at the bottom middle when watching -->
+    <div
+      v-if="title || message || isTravelMode"
+      :class="isTravelMode ? 'overlay top' : 'recap festive-card'"
+    >
       <h2 v-if="title">{{ title }}</h2>
       <p v-if="message">{{ message }}</p>
       <button v-if="isTravelMode" class="secondary" @click="$emit('back')">Tilbage</button>
@@ -400,9 +414,10 @@ svg.dragging {
 /* Overlays on top of the map */
 .overlay {
   position: absolute;
-  background: white;
+  background: var(--cream);
+  border: 2px solid var(--gold);
   border-radius: 10px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   padding: 1rem 1.25rem;
 }
 
@@ -414,13 +429,34 @@ svg.dragging {
 .top h2 { margin: 0 0 0.25rem; }
 .top p { margin: 0 0 0.75rem; }
 
+/* The recap of an automatic turn (the computer's, or a travelling player's), like the intro's captions */
+.recap {
+  position: absolute;
+  left: 50%;
+  bottom: 5rem;
+  transform: translateX(-50%);
+  min-width: 520px;
+  max-width: 720px;
+  padding: 1.75rem 2rem 1.25rem;
+  text-align: center;
+}
+.recap h2 {
+  margin: 0 0 0.5rem;
+  font-size: 2.4rem;
+}
+.recap p {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
 /* The name label shown above the city under the mouse */
 .hover-label {
   position: absolute;
   transform: translate(-50%, calc(-100% - 20px));
   padding: 0.3rem 0.6rem;
   border-radius: 6px;
-  background: rgba(20, 20, 20, 0.85);
+  background: rgba(18, 61, 38, 0.92);
+  border: 1px solid var(--gold);
   color: white;
   font-weight: bold;
   white-space: nowrap;
@@ -437,8 +473,9 @@ svg.dragging {
   min-width: 200px;
   padding: 0.75rem 1rem;
   border-radius: 10px;
-  background: white;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  background: var(--cream);
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 .city-popup::after {
   content: '';
@@ -448,7 +485,7 @@ svg.dragging {
   margin-left: -8px;
   border: 8px solid transparent;
   border-bottom: 0;
-  border-top-color: white;
+  border-top-color: var(--gold);
 }
 .city-popup.below {
   transform: translate(-50%, 22px);
@@ -458,11 +495,13 @@ svg.dragging {
   bottom: auto;
   border: 8px solid transparent;
   border-top: 0;
-  border-bottom-color: white;
+  border-bottom-color: var(--gold);
 }
 .city-popup h3 {
   margin: 0 1.5rem 0.4rem 0;
-  font-size: 1.2rem;
+  font-family: var(--festive-font);
+  font-size: 1.7rem;
+  color: var(--red);
 }
 .city-popup .close {
   position: absolute;
@@ -470,7 +509,7 @@ svg.dragging {
   right: 0.3rem;
   padding: 0.1rem 0.5rem;
   background: none;
-  color: #666;
+  color: var(--green);
   font-size: 1.3rem;
 }
 .city-popup .tag {

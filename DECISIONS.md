@@ -27,13 +27,14 @@ When a rule changes, update it here so this file always shows the current agreem
 
 ## Screens (PC first)
 - The game is made for PC; every screen fills the whole browser window.
-- **Intro cutscene:** when a game starts, the map zooms in on the start city ("Næste"), then flies to the destination city ("Start spillet"), and the first turn begins.
+- **Christmas theme (look only):** red, deep green, gold and cream, with a festive font for headings and small gold stars. No snow. The story and texts are not themed (yet). The map's colours and routes are not affected, only the panels on top of it.
+- **Intro cutscene:** when a game starts, the map zooms in on the start city ("Næste"), then on the destination city ("Start spillet"), and the first turn begins. Zooms are instant, with no animation.
 - **Welcome popup:** on each human player's first turn, a popup shows the player's first hint.
 - **City screen:** each human turn starts with a big banner showing the city the player is in, with a picture of the city, and the action buttons. Hints and the player overview open from small buttons.
 - **Map:** the destination city is marked with a red ring and a flag. The map can be zoomed (mouse wheel or + / − buttons) and moved by dragging; "Hele kortet" shows the whole map again.
 - **City names are hidden on the map.** Hovering the mouse over a city shows its name in a small label (and whether it is the player's city or the destination).
 - **Travel map:** opened with "Rejs". Routes from the player's city are highlighted, and the cities they lead to get a pulsing ring. Only those cities can be clicked: that opens a popup with the city's name and the route (transport, turns and price); clicking "Rejs" travels. Other cities can't be clicked. "Tilbage" closes the map without using the turn.
-- **Automatic turns** (the computer's, or a travelling player's) are shown on the map, with a message saying what happened.
+- **Automatic turns** (the computer's, or a travelling player's) are shown on the map, zoomed in (instantly) on that player, with a card at the bottom middle saying what happened.
 - **Quiz** takes over the whole screen.
 - On the map, train and bus lines follow the real tracks and roads (approximately), ferry lines are wavy and stay at sea, and plane lines are straight.
 

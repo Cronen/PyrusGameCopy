@@ -1,4 +1,17 @@
 :root {
+  /* Christmas theme colours, used on every screen. */
+  --red: #b3202a;
+  --red-dark: #8a1820;
+  --green: #1f5f3b;
+  --green-dark: #123d26;
+  --gold: #d4a537;
+  --gold-light: #f3dc9a;
+  --cream: #fbf6ec;
+  --ink: #2a1f1a;
+
+  /* The festive font is only used for headings; everything else uses the normal font. */
+  --festive-font: 'Mountains of Christmas', Georgia, serif;
+
   /* Transport colours, used on the map and the travel buttons. */
   --train: #c53030;
   --bus: #dd6b20;
@@ -11,29 +24,71 @@ body {
   margin: 0;
   overflow: hidden;
   font-family: system-ui, sans-serif;
-  background: #f4f1ea;
-  color: #222;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+h1,
+h2 {
+  font-family: var(--festive-font);
+  font-weight: 700;
 }
 
 h1 {
   margin-bottom: 0.5rem;
+  font-size: 2.6rem;
+  color: var(--red);
 }
 
 h2 {
   margin-top: 0;
-  font-size: 1.2rem;
+  font-size: 1.7rem;
+  color: var(--green);
 }
 
 h3 {
   font-size: 1rem;
   margin-bottom: 0.5rem;
+  color: var(--green);
 }
 
+/* A section inside a card or dialog. */
 .panel {
-  background: white;
-  border-radius: 8px;
-  padding: 1rem;
   margin-bottom: 1rem;
+}
+
+/* A cream card with a gold frame and a small row of gold stars on top, for dialogs and boxes. */
+.festive-card {
+  position: relative;
+  border-radius: 12px;
+  background: var(--cream);
+  border: 2px solid var(--gold);
+  box-shadow:
+    inset 0 0 0 5px var(--cream),
+    inset 0 0 0 6px var(--gold-light),
+    0 8px 30px rgba(0, 0, 0, 0.3);
+}
+.festive-card::before {
+  content: '✦ ★ ✦';
+  position: absolute;
+  top: -0.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--gold);
+  font-size: 1.1rem;
+  letter-spacing: 0.3rem;
+  white-space: nowrap;
+}
+
+/* The background of the full-screen menus: deep green with a faint pattern of gold dots. */
+.festive-background {
+  background:
+    radial-gradient(circle, rgba(212, 165, 55, 0.18) 1.5px, transparent 2px) 0 0 / 36px 36px,
+    radial-gradient(circle, rgba(212, 165, 55, 0.1) 1px, transparent 1.5px) 18px 18px / 36px 36px,
+    radial-gradient(ellipse at center, #24704a 0%, var(--green-dark) 100%);
 }
 
 .buttons {
@@ -47,19 +102,20 @@ button {
   font-size: 1rem;
   border: none;
   border-radius: 6px;
-  background: #2b6cb0;
+  background: var(--red);
   color: white;
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  filter: brightness(1.1);
+  filter: brightness(1.12);
 }
 
 /* A less prominent button, e.g. "Tilbage" or "Luk". */
 button.secondary {
-  background: #e2e8f0;
-  color: #222;
+  background: var(--cream);
+  color: var(--green);
+  box-shadow: inset 0 0 0 1.5px var(--gold);
 }
 
 button:disabled {

@@ -93,10 +93,11 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] Automatic turns (computer, travelling players) are shown on the map with player markers
 - [x] Quiz takes over the whole screen (styling later)
 - [x] Map: zoom (mouse wheel or buttons) and drag to move
-- [x] Intro cutscene: the map zooms in on the start city, then flies to the destination
+- [x] Intro cutscene: the map zooms in on the start city, then on the destination (instant zooms)
 - [x] Welcome popup on each player's first turn with their first hint
 - [x] Destination city marked on the map
 - [x] Map texture: land with a fine grain, coast shadow, light-blue shallow water and a blue sea gradient (SVG filters, no image files)
+- [x] Christmas look: red, green, gold and cream colours, festive heading font, gold-framed cards (no snow)
 - [ ] City pictures for all 30 cities
 
 **Done when:** The whole game is played on the Denmark map.
