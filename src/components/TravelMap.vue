@@ -134,7 +134,43 @@ const playerMarkers = computed(() =>
       @click.capture="onClickCapture"
       @click="selectedCityId = null"
     >
-      <image :href="mapUrl" :width="MAP_WIDTH" :height="MAP_HEIGHT" />
+      <!-- The map's texture is made with SVG filters, so no extra image files are needed.
+           The sea is the screen's background (see .map-screen). -->
+      <defs>
+        <!-- Shallow water: a light band that fades out from the coast -->
+        <filter id="shallows" x="-5%" y="-5%" width="110%" height="110%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="7" />
+          <feComponentTransfer result="band">
+            <feFuncA type="linear" slope="1.8" />
+          </feComponentTransfer>
+          <feFlood flood-color="#8fcdf2" />
+          <feComposite in2="band" operator="in" />
+        </filter>
+
+        <!-- The land: one even colour with a fine grain, and a soft shadow on the sea -->
+        <filter id="land" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="2" />
+          <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0 0 0 -0.17" />
+          <feComposite in2="SourceGraphic" operator="over" />
+          <feComposite in2="SourceAlpha" operator="in" result="texturedLand" />
+
+          <feGaussianBlur in="SourceAlpha" stdDeviation="2" />
+          <feOffset dx="1.5" dy="2.5" />
+          <feComponentTransfer result="shadowShape">
+            <feFuncA type="linear" slope="0.35" />
+          </feComponentTransfer>
+          <feFlood flood-color="#1d4a5c" />
+          <feComposite in2="shadowShape" operator="in" result="shadow" />
+
+          <feMerge>
+            <feMergeNode in="shadow" />
+            <feMergeNode in="texturedLand" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      <image :href="mapUrl" :width="MAP_WIDTH" :height="MAP_HEIGHT" filter="url(#shallows)" />
+      <image :href="mapUrl" :width="MAP_WIDTH" :height="MAP_HEIGHT" filter="url(#land)" />
 
       <!-- Routes: the ones from the player's city are highlighted, the rest faded -->
       <g v-for="({ route, path }, index) in routeLines" :key="index">
@@ -260,7 +296,8 @@ const playerMarkers = computed(() =>
 .map-screen {
   position: fixed;
   inset: 0;
-  background: #cfe3f0;
+  /* The sea: lighter in the middle, a little deeper towards the edges of the screen */
+  background: radial-gradient(ellipse at center, #4a9dd8 0%, #1f62a3 100%);
 }
 
 svg {

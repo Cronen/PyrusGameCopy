@@ -96,6 +96,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] Intro cutscene: the map zooms in on the start city, then flies to the destination
 - [x] Welcome popup on each player's first turn with their first hint
 - [x] Destination city marked on the map
+- [x] Map texture: land with a fine grain, coast shadow, light-blue shallow water and a blue sea gradient (SVG filters, no image files)
 - [ ] City pictures for all 30 cities
 
 **Done when:** The whole game is played on the Denmark map.
