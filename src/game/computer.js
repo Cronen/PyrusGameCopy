@@ -8,6 +8,7 @@
 // 4. After a wrong search it buys one more hint and then goes to the right city.
 // 5. With the treasure it travels to the destination.
 // Whenever it can't afford what it wants to do, it takes a quiz instead.
+// When it wants a hint but can't buy one where it is (see canBuyHintIn), it first travels to the cheapest city nearby.
 // It uses the same actions as a human player, so it follows the same rules.
 
 import {
@@ -16,12 +17,13 @@ import {
   searchForTreasure,
   buyHint,
   hintsLeftToBuy,
+  canBuyHintIn,
   startQuiz,
   finishQuiz,
   HINT_PRICE,
 } from './game.js'
 import { getTripCounts } from './map.js'
-import { getFastestNextStep } from './travel.js'
+import { getFastestNextStep, getTravelOptions } from './travel.js'
 import { answerQuestion, nextQuestion } from './quiz.js'
 import { pickRandom } from './random.js'
 
@@ -105,10 +107,23 @@ function moveTowards(game, player, targetId) {
 }
 
 function buyHintOrQuiz(game, player, memory) {
+  if (!canBuyHintIn(game, player, player.cityId)) return moveToCheapestCity(game, player)
   if (player.money < HINT_PRICE) return playQuiz(game, player)
   buyHint(game)
   memory.hintsBought++
   memory.needsHint = false
+}
+
+// A hint can't be bought here (the starting city, or it already bought one here): it travels to the cheapest
+// city it can reach, preferring cities where it can still buy a hint. If it can't afford any trip, it takes a quiz.
+function moveToCheapestCity(game, player) {
+  const affordable = getTravelOptions(player.cityId).filter((o) => o.price <= player.money)
+  if (affordable.length === 0) return playQuiz(game, player)
+
+  const canBuyThere = affordable.filter((o) => canBuyHintIn(game, player, o.to.id))
+  const choices = canBuyThere.length > 0 ? canBuyThere : affordable
+  const cheapest = choices.reduce((best, o) => (o.price < best.price ? o : best))
+  travel(game, cheapest.route)
 }
 
 // Plays a whole quiz round at once. Each answer is right with a chance that depends on the difficulty.

@@ -41,6 +41,7 @@ export function newGame(humanNames) {
       trip: null, // { toCityId, type, turns, turnsLeft } while on a trip that takes several turns
       hints: [startingHint],
       unboughtFacts,
+      hintCityIds: [], // the cities this player has bought a hint in (only one hint per city)
     }
   })
 
@@ -150,10 +151,18 @@ export function hintsLeftToBuy(player) {
   return Math.min(MAX_BOUGHT_HINTS - bought, player.unboughtFacts.length)
 }
 
+// Whether a hint can be bought in this city: never in the starting city, and only once per city for each player.
+// This makes players travel instead of buying all their hints in one place.
+export function canBuyHintIn(game, player, cityId) {
+  return cityId !== game.startCityId && !player.hintCityIds.includes(cityId)
+}
+
 // Whether the current player can buy a hint at all (not counting money).
 export function canBuyHint(game) {
   const player = currentPlayer(game)
-  return canAct(game) && !player.hasTreasure && hintsLeftToBuy(player) > 0
+  return (
+    canAct(game) && !player.hasTreasure && hintsLeftToBuy(player) > 0 && canBuyHintIn(game, player, player.cityId)
+  )
 }
 
 export function buyHint(game) {
@@ -168,6 +177,7 @@ export function buyHint(game) {
 
   player.money -= HINT_PRICE
   player.hints.push(player.unboughtFacts.pop())
+  player.hintCityIds.push(player.cityId)
   endTurn(game, `${player.name} købte en ny ledetråd.`)
 }
 

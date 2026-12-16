@@ -14,6 +14,9 @@ import { usePanZoom } from './usePanZoom.js'
 // mode 'watch': just shows the map and the players, e.g. during the computer's turn. The title and message
 // are then shown in a card at the bottom of the screen.
 // focusPlayer: if set, the map zooms in on this player (on a trip: on the whole route).
+// autoContinue: { duration, id } while the result of a turn is shown: the card shows a progress bar
+// that fills up in duration milliseconds (when the game continues by itself), and a "Spring over" button that emits 'skip'.
+// A new id restarts the bar.
 // When a player moves, their stick figure walks along the route line (see "Moving players" below).
 const props = defineProps({
   game: Object,
@@ -21,8 +24,9 @@ const props = defineProps({
   title: String,
   message: String,
   focusPlayer: Object,
+  autoContinue: Object,
 })
-defineEmits(['travel', 'back'])
+defineEmits(['travel', 'back', 'skip'])
 
 const PLAYER_COLOURS = ['#2b6cb0', '#2f855a', '#b83280', '#333']
 
@@ -144,7 +148,7 @@ function placeOf(p) {
 
 // When a player's place changes, their figure walks along the route from the old place to the new one.
 // moves[index] = { points, start, end, startTime }: the route line and the part of it (0 to 1) to walk.
-const MOVE_DURATION = 1200 // milliseconds
+const MOVE_DURATION = 2500 // milliseconds
 const moves = reactive({})
 const now = ref(performance.now())
 let frame = null
@@ -338,12 +342,22 @@ const playerMarkers = computed(() =>
 
     <!-- What is happening: at the top left while travelling, in a card at the bottom middle when watching -->
     <div
-      v-if="title || message || isTravelMode"
+      v-if="title || message || isTravelMode || autoContinue"
       :class="isTravelMode ? 'overlay top' : 'recap festive-card'"
     >
       <h2 v-if="title">{{ title }}</h2>
       <p v-if="message">{{ message }}</p>
       <button v-if="isTravelMode" class="secondary" @click="$emit('back')">Tilbage</button>
+      <template v-else-if="autoContinue">
+        <div class="progress">
+          <div
+            :key="autoContinue.id"
+            class="progress-fill"
+            :style="{ animationDuration: `${autoContinue.duration}ms` }"
+          />
+        </div>
+        <button class="secondary skip" @click="$emit('skip')">Spring over</button>
+      </template>
     </div>
 
     <!-- Label with the name of the city under the mouse -->
@@ -532,6 +546,33 @@ svg.dragging {
 .recap p {
   margin: 0 0 0.5rem;
   font-size: 1.15rem;
+}
+.recap .skip {
+  margin-top: 0.75rem;
+}
+/* A bar that fills up while the result is shown; when it is full the game continues by itself */
+.recap .progress {
+  height: 8px;
+  margin: 0.75rem auto 0;
+  max-width: 320px;
+  border: 1.5px solid var(--gold);
+  border-radius: 6px;
+  background: var(--cream);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+.recap .progress-fill {
+  width: 0;
+  height: 100%;
+  /* Red with faint darker stripes. A 24px square tile holds exactly two stripe pairs, so the tiles join up */
+  background: repeating-linear-gradient(45deg, var(--red) 0 8.485px, var(--red-dark) 8.485px 16.97px) 0 0 / 24px 24px;
+  opacity: 0.9;
+  /* The duration is set in the template: the bar is full when the result's time is up */
+  animation: fill-up linear forwards;
+}
+@keyframes fill-up {
+  from { width: 0; }
+  to { width: 100%; }
 }
 /* A recap with only a message (no title): the message is the headline */
 .recap p:first-child {

@@ -34,7 +34,7 @@ When a rule changes, update it here so this file always shows the current agreem
 - **Map:** the destination city is marked with a red ring and a flag. The map can be zoomed (mouse wheel or + / − buttons) and moved by dragging; "Hele kortet" shows the whole map again.
 - **City names are hidden on the map.** Hovering the mouse over a city shows its name in a small label (and whether it is the player's city or the destination).
 - **Travel map:** opened with "Rejs". Routes from the player's city are highlighted, and the cities they lead to get a pulsing ring. Only those cities can be clicked: that opens a popup with the city's name and the route (transport, turns and price); clicking "Rejs" travels. Other cities can't be clicked. "Tilbage" closes the map without using the turn.
-- **Automatic turns** (the computer's, or a travelling player's) are shown on the map, zoomed in (instantly) on that player, with a card at the bottom middle saying what happened. The computer gets no text while it decides, only the result. Automatic turns are shown one after the other.
+- **Automatic turns** (the computer's, or a travelling player's) are shown on the map, zoomed in (instantly) on that player, with a card at the bottom middle saying what happened. The computer gets no text while it decides, only the result. Automatic turns are shown one after the other. The result of a turn (also the player's own trip) stays on screen for 3 seconds, so the walk (2.5 seconds) can finish, and the card has a "Spring over" button to continue at once, plus a slim progress bar (red with faint darker stripes, thin gold frame) that fills up from left to right; when it is full the game continues by itself. The computer's turn is played at once (no waiting); a travelling player's turn first shows "X er på vej til Y" for 1.5 seconds.
 - **Moving on the map:** a player on a trip stands part of the way along the route line: a trip of N turns moves them 1/N of the line each turn (so a 1-turn trip crosses the whole line). Whenever a player moves (their own trip or an automatic turn), the stick figure walks along the line. After a player's own trip the map stays open for a moment with the result, so they can see the walk. A winning trip's walk and result are also shown before the winner screen. Stick figures are centred on their city or on the route line.
 - **Quiz** takes over the whole screen.
 - On the map, train and bus lines follow the real tracks and roads (approximately), ferry lines are wavy and stay at sea, and plane lines are straight.
@@ -82,6 +82,7 @@ When a rule changes, update it here so this file always shows the current agreem
 - Each player starts with **1 random hint** from their treasure city.
 - A player can buy **at most 3 more** hints, each a random one they don't have yet.
 - Hints can't be bought once the player has found their treasure.
+- Hints can't be bought in the **starting city**, and each player can buy **only one hint per city** (another player can still buy one there). This makes players travel instead of buying all their hints in one place. The button is then greyed out with the reason.
 - Buying a hint uses up the turn. Not being able to afford one doesn't.
 
 ## Searching for the Treasure
@@ -96,7 +97,7 @@ When a rule changes, update it here so this file always shows the current agreem
 ## Computer Opponent
 - **Simple**: it plays like a person and follows the same rules as everyone else.
 - It secretly knows where its treasure is, but is slowed down:
-  1. It always buys at least 1 hint.
+  1. It always buys at least 1 hint. Whenever it wants a hint but can't buy one where it is (the starting city, or a city it already bought one in), it first travels to the cheapest city it can reach, preferring cities where it can still buy a hint.
   2. After that, each turn it decides at random whether it is "sure". If not, it buys another hint. If no hints are left, it is sure.
   3. When sure, it picks a city to search. Usually it's the right one, but sometimes it's a **wrong city 2 trips away** from the right one (1 trip away if no city fits). The start and destination cities are never picked. This can happen at most once per game.
   4. After a wrong search it buys 1 more hint (if any are left) and then goes to the right city.

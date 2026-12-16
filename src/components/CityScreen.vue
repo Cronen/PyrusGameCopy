@@ -63,6 +63,12 @@ const openPanel = ref(null) // 'hints', 'players' or null
       <button :disabled="!canBuyHint(game) || player.money < HINT_PRICE" @click="$emit('hint')">
         <strong>Køb ledetråd</strong>
         <span v-if="player.hasTreasure">Du har fundet din skat</span>
+        <span v-else-if="hintsLeftToBuy(player) > 0 && player.cityId === game.startCityId">
+          Kan ikke købes i startbyen
+        </span>
+        <span v-else-if="hintsLeftToBuy(player) > 0 && player.hintCityIds.includes(player.cityId)">
+          Du har allerede købt en ledetråd her
+        </span>
         <span v-else>{{ HINT_PRICE }} kr. · {{ hintsLeftToBuy(player) }} tilbage</span>
       </button>
       <button :disabled="player.hasTreasure" @click="$emit('search')">

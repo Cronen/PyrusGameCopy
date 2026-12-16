@@ -18,9 +18,11 @@ import IntroCutscene from './components/IntroCutscene.vue'
 import TravelMap from './components/TravelMap.vue'
 import QuizPanel from './components/QuizPanel.vue'
 
-// How long an automatic turn (the computer's, or a player's who is travelling) is shown before it is played,
-// and how long its result stays on screen afterwards, in milliseconds.
+// How long a travelling player's automatic turn is shown before it is played (the computer's is played at once),
+// and how long the result of a turn stays on screen afterwards (unless skipped), in milliseconds.
+// The result is shown long enough for the stick figure's walk to finish (it takes 2.5 s, MOVE_DURATION in TravelMap.vue) and to read the message.
 const AUTOMATIC_TURN_DELAY = 1500
+const RESULT_DURATION = 3000
 
 const game = ref(null) // null while on the setup screen
 const isMapOpen = ref(false) // the current player has opened the map to travel
@@ -83,21 +85,29 @@ function showAutomaticTurn() {
     ? `${player.value.name} er på vej til ${getCity(player.value.trip.toCityId).name}`
     : ''
 
+  // The computer's turn is played at once (a delay of 0 still lets the map open first, so the figure can walk).
+  const delay = isTravelling.value ? AUTOMATIC_TURN_DELAY : 0
   turnTimer = setTimeout(() => {
     if (isTravelling.value) continueTrip(game.value)
     else takeComputerTurn(game.value)
 
     showResult()
-  }, AUTOMATIC_TURN_DELAY)
+  }, delay)
 }
 
-// The result of a turn stays on the map for a moment; then the next automatic turn (if any) is shown.
+// The result of a turn stays on the map for a moment (or until the player skips it);
+// then the next automatic turn (if any) is shown. resultNumber restarts the card's progress bar.
+const resultNumber = ref(0)
 function showResult() {
   isShowingResult.value = true
-  resultTimer = setTimeout(() => {
-    isShowingResult.value = false
-    if (isAutomaticTurn.value) showAutomaticTurn()
-  }, AUTOMATIC_TURN_DELAY)
+  resultNumber.value++
+  resultTimer = setTimeout(endResult, RESULT_DURATION)
+}
+
+function endResult() {
+  clearTimeout(resultTimer)
+  isShowingResult.value = false
+  if (isAutomaticTurn.value) showAutomaticTurn()
 }
 </script>
 
@@ -136,6 +146,8 @@ function showResult() {
         : 'Klik på en af de fremhævede byer for at se pris og rejsetid.'
     "
     :focus-player="isWatching ? automaticTurnPlayer : null"
+    :auto-continue="isShowingResult ? { duration: RESULT_DURATION, id: resultNumber } : null"
+    @skip="endResult"
     @travel="travelBy"
     @back="isMapOpen = false"
   />
