@@ -3,7 +3,7 @@
 // Every action is taken by the current player (whoever's turn it is).
 
 import { cities } from '../data/cities.js'
-import { getCity } from './map.js'
+import { getCity, getTripCounts } from './map.js'
 import { getTravelOptions, turnsText } from './travel.js'
 import { createQuizRound } from './quiz.js'
 import { pickRandom, shuffle } from './random.js'
@@ -18,6 +18,10 @@ export const MAX_BOUGHT_HINTS = 3
 
 export const COMPUTER_NAME = 'Computeren'
 
+// The players' treasure cities are about equally far from the start: counted in trips, any two of them
+// differ by at most this much (unless there are too few cities at that distance).
+const MAX_TREASURE_TRIP_DIFFERENCE = 5
+
 // Ends a sentence with a name, without a double full stop when the name already ends with one
 // (e.g. "Nykøbing F.").
 export function endSentence(name) {
@@ -29,10 +33,8 @@ export function newGame(humanNames) {
   // How the start and destination are chosen isn't decided yet, so for now they are random.
   const start = pickRandom(cities)
   const destination = pickRandom(cities.filter((c) => c !== start))
-  // Treasures are never in the start or destination city, and no two players share one.
-  const treasureCities = shuffle(cities.filter((c) => c !== start && c !== destination))
-
   const names = [...humanNames, COMPUTER_NAME]
+  const treasureCities = pickTreasureCities(start, destination, names.length)
   const players = names.map((name, index) => {
     const treasureCity = treasureCities[index]
     // The city's facts in random order: the first is the starting hint, the rest can be bought.
@@ -160,6 +162,28 @@ export function finishSearch(game) {
     endTurn(game, `${player.name} fandt sin skat i ${city.name}! Nu skal den bringes til ${endSentence(destination.name)}`)
   } else {
     endTurn(game, `${player.name} ledte efter skatten i ${city.name}, men den var der ikke.`)
+  }
+}
+
+// One treasure city for each player. Treasures are never in the start or destination city, and no two
+// players share one. The first is picked at random; the others are about as many trips from the start
+// (see MAX_TREASURE_TRIP_DIFFERENCE), so no player has a much longer way to their treasure than the others.
+function pickTreasureCities(start, destination, count) {
+  const trips = getTripCounts(start.id)
+  const choices = shuffle(cities.filter((c) => c !== start && c !== destination))
+  const [first, ...rest] = choices
+  const target = trips[first.id]
+
+  // A range of trip counts, MAX_TREASURE_TRIP_DIFFERENCE wide, that includes the first treasure's
+  // distance at a random place. The other treasures are picked from inside it.
+  let low = target - Math.floor(Math.random() * (MAX_TREASURE_TRIP_DIFFERENCE + 1))
+  let high = low + MAX_TREASURE_TRIP_DIFFERENCE
+  // If too few cities fit, the range grows one trip on each side until enough do.
+  for (;;) {
+    const similar = rest.filter((c) => trips[c.id] >= low && trips[c.id] <= high)
+    if (similar.length >= count - 1) return [first, ...similar.slice(0, count - 1)]
+    low--
+    high++
   }
 }
 

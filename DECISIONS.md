@@ -15,6 +15,7 @@ When a rule changes, update it here so this file always shows the current agreem
 - At the start of the game a **destination city** is picked. It is the same for all players, and everyone can see it from the start.
 - Each player gets their own **treasure city**, and no two players have the same treasure city.
 - A treasure city is never the starting city or the destination city.
+- The treasure cities are **about equally far from the start**, counted in trips (cities travelled through): the first is picked at random, and the others are picked so that two players' treasures differ by **at most 5 trips**. If too few cities fit, the allowed difference grows a little. (Placeholder value, can be tuned in Phase 6.)
 - Each player starts with one hint: a random fact about their treasure city (see Hints).
 
 ## Turns
