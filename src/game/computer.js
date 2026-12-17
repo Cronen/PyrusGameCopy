@@ -15,7 +15,9 @@ import {
   currentPlayer,
   travel,
   searchForTreasure,
+  finishSearch,
   buyHint,
+  finishHint,
   hintsLeftToBuy,
   canBuyHintIn,
   startQuiz,
@@ -76,6 +78,7 @@ export function takeComputerTurn(game) {
   }
 
   searchForTreasure(game)
+  finishSearch(game)
   if (!player.hasTreasure) {
     memory.targetId = player.treasureCityId
     memory.needsHint = true
@@ -110,6 +113,7 @@ function buyHintOrQuiz(game, player, memory) {
   if (!canBuyHintIn(game, player, player.cityId)) return moveToCheapestCity(game, player)
   if (player.money < HINT_PRICE) return playQuiz(game, player)
   buyHint(game)
+  finishHint(game)
   memory.hintsBought++
   memory.needsHint = false
 }

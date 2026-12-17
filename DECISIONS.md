@@ -85,6 +85,8 @@ When a rule changes, update it here so this file always shows the current agreem
 - Hints can't be bought once the player has found their treasure.
 - Hints can't be bought in the **starting city**, and each player can buy **only one hint per city** (another player can still buy one there). This makes players travel instead of buying all their hints in one place. The button is then greyed out with the reason.
 - Buying a hint uses up the turn. Not being able to afford one doesn't.
+- The bought hint is shown in a popup ("Ny ledetråd"). Its "Fortsæt" button ends the turn.
+- Looking for the treasure shows the result in a popup, and its "Fortsæt" button ends the turn. Not found: a plain popup ("Ingen skat her"). Found: a celebration popup ("Du fandt din skat!") with turning gold light rays, blinking Christmas lights, falling confetti and a gift that pops in. The computer's turns skip these popups.
 
 ## Searching for the Treasure
 - A player searches in the city they are currently in.

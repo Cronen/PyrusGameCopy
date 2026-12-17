@@ -20,7 +20,7 @@ export const COMPUTER_NAME = 'Computeren'
 
 // Ends a sentence with a name, without a double full stop when the name already ends with one
 // (e.g. "Nykøbing F.").
-function endSentence(name) {
+export function endSentence(name) {
   return name.endsWith('.') ? name : `${name}.`
 }
 
@@ -59,6 +59,8 @@ export function newGame(humanNames) {
     destinationId: destination.id,
     winner: null, // the winning player, once someone has won
     quiz: null, // the quiz round in progress, if any
+    newHint: null, // a hint just bought, shown in a popup until the player continues (that ends the turn)
+    searchResult: null, // { found } after looking for the treasure, shown in a popup until the player continues
     usedQuestions: [], // question texts already asked in this game (shared by all players)
     message: `Alle starter i ${endSentence(start.name)} Find jeres skat og bring den til ${endSentence(destination.name)}`,
   }
@@ -80,7 +82,7 @@ function endTurn(game, message) {
 
 // Whether the current player can take an action now. Not while a quiz is running or while on a trip.
 function canAct(game) {
-  return !game.winner && !game.quiz && !currentPlayer(game).trip
+  return !game.winner && !game.quiz && !game.newHint && !game.searchResult && !currentPlayer(game).trip
 }
 
 // route: one of the routes from the player's city (see getTravelOptions in travel.js).
@@ -141,11 +143,21 @@ export function searchForTreasure(game) {
   const player = currentPlayer(game)
   if (!canAct(game) || player.hasTreasure) return
 
+  // The result is shown in a popup; the turn ends when the player continues (finishSearch).
+  const found = player.cityId === player.treasureCityId
+  if (found) player.hasTreasure = true
+  game.searchResult = { found }
+}
+
+export function finishSearch(game) {
+  if (!game.searchResult) return
+  const player = currentPlayer(game)
   const city = getCity(player.cityId)
-  if (player.cityId === player.treasureCityId) {
-    player.hasTreasure = true
+  const found = game.searchResult.found
+  game.searchResult = null
+  if (found) {
     const destination = getCity(game.destinationId)
-    endTurn(game, `${player.name} fandt sin skat i ${city.name}! Nu skal den bringes til ${destination.name}.`)
+    endTurn(game, `${player.name} fandt sin skat i ${city.name}! Nu skal den bringes til ${endSentence(destination.name)}`)
   } else {
     endTurn(game, `${player.name} ledte efter skatten i ${city.name}, men den var der ikke.`)
   }
@@ -182,9 +194,16 @@ export function buyHint(game) {
   }
 
   player.money -= HINT_PRICE
-  player.hints.push(player.unboughtFacts.pop())
+  const hint = player.unboughtFacts.pop()
+  player.hints.push(hint)
   player.hintCityIds.push(player.cityId)
-  endTurn(game, `${player.name} købte en ny ledetråd.`)
+  game.newHint = hint // shown in a popup; the turn ends when the player continues (finishHint)
+}
+
+export function finishHint(game) {
+  if (!game.newHint) return
+  game.newHint = null
+  endTurn(game, `${currentPlayer(game).name} købte en ny ledetråd.`)
 }
 
 // "Earn money": starts a quiz round. The turn ends when the round is closed with finishQuiz.

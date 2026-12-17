@@ -4,11 +4,12 @@ import { canBuyHint, hintsLeftToBuy, HINT_PRICE } from '../game/game.js'
 import { getCity } from '../game/map.js'
 import HintList from './HintList.vue'
 import PlayersOverview from './PlayersOverview.vue'
+import TreasureFoundPopup from './TreasureFoundPopup.vue'
 
 // The start of a human player's turn: a big banner with the city they are in, and their actions.
 // showIntro: show the first-hint popup (on the player's first turn), closed with the 'close-intro' event.
 const props = defineProps({ game: Object, player: Object, showIntro: Boolean })
-defineEmits(['open-map', 'quiz', 'hint', 'search', 'close-intro'])
+defineEmits(['open-map', 'quiz', 'hint', 'finish-hint', 'finish-search', 'search', 'close-intro'])
 
 // City pictures: put a file named after the city id in src/assets/cities/, e.g. odense.jpg.
 // Cities without a picture get a coloured placeholder.
@@ -84,6 +85,30 @@ const openPanel = ref(null) // 'hints', 'players' or null
         <h3>Din første ledetråd</h3>
         <p class="hint">{{ player.hints[0] }}</p>
         <button @click="$emit('close-intro')">Start</button>
+      </div>
+    </div>
+
+    <!-- Popup with a hint the player just bought; "Fortsæt" ends the turn -->
+    <div v-if="game.newHint" class="backdrop">
+      <div class="dialog intro festive-card">
+        <h2>Ny ledetråd</h2>
+        <p class="hint">{{ game.newHint }}</p>
+        <button @click="$emit('finish-hint')">Fortsæt</button>
+      </div>
+    </div>
+
+    <!-- The result of looking for the treasure; "Fortsæt" ends the turn -->
+    <TreasureFoundPopup
+      v-if="game.searchResult?.found"
+      :city-name="city.name"
+      :destination-name="destination.name"
+      @continue="$emit('finish-search')"
+    />
+    <div v-else-if="game.searchResult" class="backdrop">
+      <div class="dialog intro festive-card">
+        <h2>Ingen skat her</h2>
+        <p>Du ledte efter skatten i {{ city.name }}, men den var der ikke.</p>
+        <button @click="$emit('finish-search')">Fortsæt</button>
       </div>
     </div>
 

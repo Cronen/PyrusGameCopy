@@ -8,6 +8,8 @@ import {
   startQuiz,
   finishQuiz,
   buyHint,
+  finishHint,
+  finishSearch,
   continueTrip,
 } from './game/game.js'
 import { getCity } from './game/map.js'
@@ -161,6 +163,8 @@ function endResult() {
     @open-map="isMapOpen = true"
     @quiz="startQuiz(game)"
     @hint="buyHint(game)"
+    @finish-hint="finishHint(game)"
+    @finish-search="finishSearch(game)"
     @search="searchForTreasure(game)"
   />
 </template>
