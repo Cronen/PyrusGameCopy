@@ -7,6 +7,7 @@ When a rule changes, update it here so this file always shows the current agreem
 - The whole game is in **Danish**, including the UI, the quiz questions and the hints.
 - **Players:** 1 to 3 human players, plus **always exactly one computer player**. That makes 2 to 4 players in total.
   - Every game has a computer player, even when several humans are playing.
+  - **Names:** the name fields start empty, and each one shows a random Christmas name (e.g. Rudolf, Klaus, Carol) as a grey hint. A player who leaves the field empty gets that name. The default names all start with different letters. A dice button next to each field picks a new random name (one no other field shows) and empties the field.
 - **Local only:** all human players share one device and take turns using it (no online play).
 
 ## Game Setup

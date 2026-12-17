@@ -18,6 +18,12 @@ export const MAX_BOUGHT_HINTS = 3
 
 export const COMPUTER_NAME = 'Computeren'
 
+// Ends a sentence with a name, without a double full stop when the name already ends with one
+// (e.g. "Nykøbing F.").
+function endSentence(name) {
+  return name.endsWith('.') ? name : `${name}.`
+}
+
 // humanNames: the names of the 1–3 human players, in turn order. The computer always plays last.
 export function newGame(humanNames) {
   // How the start and destination are chosen isn't decided yet, so for now they are random.
@@ -54,7 +60,7 @@ export function newGame(humanNames) {
     winner: null, // the winning player, once someone has won
     quiz: null, // the quiz round in progress, if any
     usedQuestions: [], // question texts already asked in this game (shared by all players)
-    message: `Alle starter i ${start.name}. Find jeres skat og bring den til ${destination.name}.`,
+    message: `Alle starter i ${endSentence(start.name)} Find jeres skat og bring den til ${endSentence(destination.name)}`,
   }
 }
 
@@ -94,12 +100,12 @@ export function travel(game, route) {
   const transport = option.transport.definite // e.g. "toget"
 
   if (option.turns === 1) {
-    arrive(game, player, option.to, `${player.name} tog ${transport} til ${option.to.name}.`)
+    arrive(game, player, option.to, `${player.name} tog ${transport} til ${endSentence(option.to.name)}`)
     return
   }
 
   player.trip = { toCityId: option.to.id, type: option.route.type, turns: option.turns, turnsLeft: option.turns - 1 }
-  endTurn(game, `${player.name} tog ${transport} mod ${option.to.name}. Rejsen tager ${turnsText(option.turns)}.`)
+  endTurn(game, `${player.name} tog ${transport} mod ${endSentence(option.to.name)} Rejsen tager ${turnsText(option.turns)}.`)
 }
 
 // A turn while on a trip: the player can't do anything else, and arrives when the trip is over.
@@ -111,7 +117,7 @@ export function continueTrip(game) {
   const city = getCity(trip.toCityId)
   trip.turnsLeft--
   if (trip.turnsLeft === 0) {
-    arrive(game, player, city, `${player.name} er ankommet til ${city.name}.`)
+    arrive(game, player, city, `${player.name} er ankommet til ${endSentence(city.name)}`)
   } else {
     endTurn(game, `${player.name} er på vej til ${city.name} (${turnsText(trip.turnsLeft)} tilbage).`)
   }
