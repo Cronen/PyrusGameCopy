@@ -99,7 +99,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] Map texture: land with a fine grain, coast shadow, light-blue shallow water and a blue sea gradient (SVG filters, no image files)
 - [x] Stick figures walk along the route line (own trips and automatic turns); on a trip they stand part of the way along it
 - [x] Christmas look: red, green, gold and cream colours, festive heading font, gold-framed cards (no snow)
-- [ ] City pictures for all 30 cities
+- [ ] City pictures for all cities
 
 **Done when:** The whole game is played on the Denmark map.
 
@@ -108,6 +108,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 ## Phase 6 – Balancing and Content
 **Goal:** Make the game fun and fair.
 
+- [x] Grow the map to 72 cities, each with at least 2 connections
 - [ ] Settle the starting money, quiz rewards, bonus, hint price and travel prices
 - [~] Add more quiz questions (315 so far, mostly Denmark and school subjects)
 - [ ] Add more city facts for hints
@@ -130,4 +131,3 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 ## Ideas for Later
 Ideas that aren't part of the plan yet go here.
 
-- Grow the map to about 100 cities (then tune travel times by test-playing)

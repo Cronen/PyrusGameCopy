@@ -13,9 +13,9 @@
   --festive-font: 'Mountains of Christmas', Georgia, serif;
 
   /* Transport colours, used on the map and the travel buttons. */
-  --train: #c53030;
-  --bus: #dd6b20;
-  --ferry: #319795;
+  --train: #1a1a1a;
+  --bus: #f2c314;
+  --ferry: #ffffff; /* white, so it stands out on the blue sea */
   --plane: #805ad5;
 }
 

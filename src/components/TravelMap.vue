@@ -432,14 +432,14 @@ svg.dragging {
   stroke-width: 3.5;
   stroke-linejoin: round;
   stroke-linecap: round;
-  opacity: 0.8;
 }
 .route.train { stroke: var(--train); }
 .route.bus { stroke: var(--bus); }
 .route.ferry { stroke: var(--ferry); }
 .route.plane { stroke: var(--plane); stroke-width: 2; stroke-dasharray: 9 7; }
 
-.route.faded { opacity: 0.25; }
+/* On the travel map, routes that don't start in the player's city are faded, but stay easy to see */
+.route.faded { opacity: 0.6; }
 .route.available { stroke-width: 6; opacity: 1; }
 .route.selected { stroke-width: 9; }
 
@@ -668,7 +668,8 @@ svg.dragging {
 }
 .option.train { border-color: var(--train); }
 .option.bus { border-color: var(--bus); }
-.option.ferry { border-color: var(--ferry); }
+/* The ferry colour is white, which wouldn't show on the cream popup, so it gets a sea-blue border here */
+.option.ferry { border-color: #2b6cb0; }
 .option.plane { border-color: var(--plane); }
 .option .kind { font-weight: bold; }
 
@@ -706,6 +707,6 @@ svg.dragging {
 }
 .legend .train::before { background: var(--train); }
 .legend .bus::before { background: var(--bus); }
-.legend .ferry::before { background: var(--ferry); }
+.legend .ferry::before { background: var(--ferry); box-shadow: 0 0 0 1px #2b6cb0; }
 .legend .plane::before { background: var(--plane); }
 </style>

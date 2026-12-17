@@ -38,7 +38,7 @@ When a rule changes, update it here so this file always shows the current agreem
 - **Automatic turns** (the computer's, or a travelling player's) are shown on the map, zoomed in (instantly) on that player, with a card at the bottom middle saying what happened. The computer gets no text while it decides, only the result. Automatic turns are shown one after the other. The result of a turn (also the player's own trip) stays on screen for 3 seconds, so the walk (2.5 seconds) can finish, and the card has a "Spring over" button to continue at once, plus a slim progress bar (red with faint darker stripes, thin gold frame) that fills up from left to right; when it is full the game continues by itself. The computer's turn is played at once (no waiting); a travelling player's turn first shows "X er på vej til Y" for 1.5 seconds.
 - **Moving on the map:** a player on a trip stands part of the way along the route line: a trip of N turns moves them 1/N of the line each turn (so a 1-turn trip crosses the whole line). Whenever a player moves (their own trip or an automatic turn), the stick figure walks along the line. After a player's own trip the map stays open for a moment with the result, so they can see the walk. A winning trip's walk and result are also shown before the winner screen. Stick figures are centred on their city or on the route line.
 - **Quiz** takes over the whole screen.
-- On the map, train and bus lines follow the real tracks and roads (approximately), ferry lines are wavy and stay at sea, and plane lines are straight.
+- On the map, train and bus lines follow the real tracks and roads (approximately), ferry lines are wavy and stay at sea, and plane lines are straight. Colours: train black, bus yellow, ferry white (to stand out on the sea), plane purple (dashed).
 
 ## What Players Can See
 - Nothing is hidden between turns on the shared device. A player's hints only help with their own treasure, so they are useless to the others.
@@ -66,7 +66,7 @@ When a rule changes, update it here so this file always shows the current agreem
 - A player can only travel along a route from their current city.
 - There are 4 transport types: **train, bus, ferry and plane**.
 - Two cities are connected by **one route only**: the fastest way between them. If train and bus would be equally fast, the cheaper bus is used. (Train is faster but more expensive; bus is slower but cheaper.)
-- **Plane** always takes **1 turn** but is expensive. Flights use real airports and real routes (all to and from København).
+- **Plane** always takes **1 turn** but is expensive. Flights use real airports and real routes (all to and from København): Aalborg, Billund and Rønne.
 - Every trip takes a number of **turns**. Longer trips take more turns.
   - Each route can have its turn count set by hand (for balance). If it isn't set, it is worked out from the route's length and transport type.
 - The **price** of a trip depends on the route's length and transport type (plane has a fixed price).
@@ -93,7 +93,9 @@ When a rule changes, update it here so this file always shows the current agreem
 - If it's the right city, they get the treasure. If not, the turn is wasted.
 
 ## Map
-- A map of Denmark (Simplemaps.com, free for commercial use) with **30 cities** and the routes between them.
+- A map of Denmark (Simplemaps.com, free for commercial use) with **72 cities** and the routes between them.
+- Every city has **at least 2 connections**, so no city is a dead end.
+- A few routes are simplified, because the real one uses a harbour or town that isn't on the map, or doesn't exist all year: the Skagen–Hirtshals bus, and the Aarhus–Kalundborg, Faaborg–Ærøskøbing, Odder–Tranebjerg and Rudkøbing–Nakskov ferries (the last one sails around the south tip of Langeland). Islands that only have one ferry in real life (e.g. Fanø, Læsø, Anholt) are left out.
 - Cities are placed on the map from their real coordinates.
 - It must be easy to add more cities and routes later.
 
